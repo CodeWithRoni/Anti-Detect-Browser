@@ -1,0 +1,27 @@
+{
+  "name": "anti-detect-browser",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && electron .",
+    "package": "npm run build && electron-builder"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^39.8.0",
+    "electron-builder": "^26.0.0",
+    "typescript": "^5.9.3"
+  },
+  "build": {
+    "directories": { "output": "release" },
+    "appId": "com.codewithroni.browser",
+    "productName": "Anti-Detect Browser",
+    "files": ["dist/**/*", "src/index.html"],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg" },
+    "linux": { "target": "deb", "category": "Network", "maintainer": "CodeWithRoni" }
+  }
+}
+

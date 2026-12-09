@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Anti-Detect Browser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafbfe;color:#161b31;font:15px system-ui,sans-serif}
+.layout{display:grid;grid-template-columns:218px 1fr;min-height:100vh}aside{padding:25px 18px;background:#f0f2f9;border-right:1px solid #dce0ec}.brand{font-weight:800;font-size:20px;margin:5px 8px 38px}.brand::before{content:'?';color:#4338d5;margin-right:8px}nav button{display:block;width:100%;text-align:left;margin-bottom:8px;background:transparent;border:0}.selected{background:#e0e2ff;color:#3025b6}main{padding:32px}header,.toolbar,.actions{display:flex;gap:12px;align-items:center}header{justify-content:space-between}h1{margin:0;font-size:36px;letter-spacing:-1px}h2{margin-top:0}p{color:#505974}button,input,select{font:inherit;border:1px solid #d5daea;background:white;color:inherit;border-radius:8px;padding:9px 12px}button{cursor:pointer;font-weight:600}button:hover{background:#eef0ff}.primary{color:white;background:#4338d5;border-color:#4338d5}.primary:hover{background:#352bb7}.work{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:20px;margin-top:16px}.toolbar input{flex:1;min-width:90px}.toolbar select{max-width:145px}table{width:100%;border-collapse:collapse;text-align:left;background:white}th,td{padding:14px 11px;border-bottom:1px solid #e5e8f0}th{background:#f0f2fa;font-size:13px}tbody tr:hover{background:#f3f4ff;cursor:pointer}.panel{border:1px solid #dce0ec;border-radius:11px;background:white;padding:18px}.table{margin-top:16px;padding:0;overflow:hidden}.empty{padding:28px;line-height:1.6}label{display:grid;gap:5px;margin-bottom:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog{border:1px solid #dce0ec;border-radius:13px;width:490px;padding:24px;color:inherit}dialog::backdrop{background:#20274766}.error{color:#a51b35;min-height:20px}dl{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-bottom:22px}dd{margin:0;overflow-wrap:anywhere}footer{margin-top:16px}.count{margin-top:19px;font-weight:650}
+</style>
+<div class="layout">
+<aside><div class="brand">Anti-Detect Browser</div><nav aria-label="Workspace"><button id="profilesNav" class="selected">Profiles</button><button id="groupsNav">Groups</button><button id="proxiesNav">Proxies</button></nav></aside>
+<main>
+<header><div><h1>Browser profiles</h1><p>Manage profiles and isolated browsing sessions.</p></div><button id="create" class="primary">+ New profile</button></header>
+<div id="count" class="count"></div>
+<div class="work">
+<section>
+<div class="toolbar"><input id="search" aria-label="Search profiles" placeholder="Search profiles."><select id="groups" aria-label="Group"></select><select id="platforms" aria-label="Platform"></select><select id="proxies" aria-label="Proxy" hidden></select></div>
+<div class="panel table"><table><thead><tr><th>Profile</th><th>Platform</th><th>Proxy</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty"></div></div>
+<p id="notice" role="status" class="error"></p>
+</section>
+<section id="detail" class="panel" aria-label="Selected profile"></section>
+</div>
+</main></div>
+<dialog id="editor">
+<form id="form">
+<h2 id="editorTitle">New profile</h2>
+<label>Profile name<input name="name" maxlength="120" required autofocus></label>
+<div class="pair"><label>Group<input name="group" maxlength="120"></label><label>Platform<select name="platform"></select></label></div>
+<label>Proxy type<select name="proxy"></select></label>
+<fieldset id="proxyFields" style="border:0;padding:0;margin:0">
+<div class="pair"><label>Username<input name="username" autocomplete="off"></label><label>Password<input name="password" type="password" autocomplete="new-password"></label></div>
+<div class="pair"><label>Host<input name="host"></label><label>Port<input name="port" inputmode="numeric"></label></div>
+<label id="keepLabel" hidden style="display:none"><span><input name="keepCredentials" type="checkbox"> Keep saved login</span></label>
+</fieldset>
+<p class="error" id="formError" role="alert"></p>
+<footer class="actions"><button type="submit" class="primary">Save profile</button><button id="cancel" type="button">Cancel</button></footer>
+</form></dialog>
+<script src="../dist/renderer.js"></script>
+</html>
