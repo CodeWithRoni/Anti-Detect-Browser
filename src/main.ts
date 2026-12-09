@@ -1,12 +1,14 @@
 import { app, BrowserWindow, ipcMain, safeStorage, session } from 'electron';
+import { createBrowser } from './browser';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isHost, isPort, platforms, Profile, proxyTypes } from './profile';
+import { isHost, isPort, platforms, Profile, proxyTypes, parseTags, webAddress } from './profile';
 
 type StoredProfile = Profile & { credentials?: string };
 let dashboard: BrowserWindow;
 let profiles: StoredProfile[] = [];
+const runtime = ({ win32: 'Windows', darwin: 'macOS', linux: 'Linux' } as Record<string, string>)[process.platform] ?? process.platform;
 const active = new Map<string, BrowserWindow>();
 const dashboardPath = join(__dirname, '../src/index.html');
 
@@ -22,6 +24,12 @@ app.whenReady().then(() => {
   const notify = () => {
     if (!dashboard.isDestroyed()) dashboard.webContents.send('profiles:changed');
   };
+  const persist = (next: StoredProfile[]) => {
+    writeFileSync(store + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
+    renameSync(store + '.tmp', store);
+    profiles = next;
+    notify();
+  };
   const trusted = (event: Electron.IpcMainInvokeEvent) => {
     if (event.sender !== dashboard.webContents || event.senderFrame !== dashboard.webContents.mainFrame) {
       throw new Error('Invalid dashboard request.');
@@ -30,7 +38,7 @@ app.whenReady().then(() => {
   ipcMain.handle('profiles:list', event => {
     trusted(event);
     return profiles.map(({ credentials, ...profile }) => ({
-      ...profile, authenticated: Boolean(credentials), running: active.has(profile.id),
+      ...profile, runtime, authenticated: Boolean(credentials), running: active.has(profile.id),
     }));
   });
   ipcMain.handle('profiles:save', (event, input) => {
@@ -60,13 +68,41 @@ app.whenReady().then(() => {
     }
     const profile: StoredProfile = {
       id: previous?.id ?? randomUUID(), name, platform, proxy, group: field('group').trim(),
+      tags: parseTags(field('tags')), notes: field('notes').trim().slice(0, 400),
+      startUrl: webAddress(field('startUrl')), favorite: previous?.favorite, lastOpened: previous?.lastOpened,
       host: proxy === 'Direct' ? '' : host, port: proxy === 'Direct' ? '' : port, credentials,
     };
     const next = previous ? profiles.map(item => item.id === id ? profile : item) : [...profiles, profile];
-    writeFileSync(store + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
-    renameSync(store + '.tmp', store);
-    profiles = next;
-    notify();
+    persist(next);
+  });
+  ipcMain.handle('profiles:manage', (event, input: { ids: string[]; action: string; value?: string }) => {
+    trusted(event);
+    if (!Array.isArray(input.ids) || !input.ids.length) throw new Error('Select a profile first.');
+    const ids = new Set(input.ids);
+    const matches = profiles.filter(profile => ids.has(profile.id));
+    if (matches.length !== ids.size) throw new Error('A selected profile no longer exists.');
+    const value = typeof input.value === 'string' ? input.value.trim() : '';
+    const [profile] = matches;
+    switch (input.action) {
+      case 'favorite':
+        persist(profiles.map(item => ids.has(item.id) ? { ...item, favorite: !item.favorite } : item));
+        break;
+      case 'duplicate':
+        if (matches.length !== 1) throw new Error('Select one profile to duplicate.');
+        persist([...profiles, { ...profile, id: randomUUID(), name: profile.name.slice(0, 115) + ' copy', favorite: false, lastOpened: undefined }]);
+        break;
+      case 'group':
+        persist(profiles.map(item => ids.has(item.id) ? { ...item, group: value.slice(0, 120) } : item));
+        break;
+      case 'tags': {
+        const tags = parseTags(value);
+        if (tags.length === 0) throw new Error('Enter at least one tag.');
+        persist(profiles.map(item => ids.has(item.id)
+          ? { ...item, tags: [...new Set([...(item.tags ?? []), ...tags])].slice(0, 20) } : item));
+        break;
+      }
+      default: throw new Error('Unknown profile action.');
+    }
   });
   ipcMain.handle('profiles:launch', async (event, id) => {
     trusted(event);
@@ -80,19 +116,12 @@ app.whenReady().then(() => {
       ? JSON.parse(safeStorage.decryptString(Buffer.from(profile.credentials, 'base64')))
       : undefined;
     const isolated = session.fromPartition('persist:profile-' + profile.id);
-    const window = new BrowserWindow({
-      title: profile.name, width: 1100, height: 760, autoHideMenuBar: true,
-      webPreferences: { session: isolated, sandbox: true, contextIsolation: true, nodeIntegration: false },
-    });
+    const { window, page, launch } = createBrowser(profile.name, runtime, isolated);
     active.set(id, window);
     window.on('closed', () => { active.delete(id); notify(); });
     isolated.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    window.webContents.on('will-navigate', (navigation, url) => {
-      if (!/^https?:\/\//i.test(url)) navigation.preventDefault();
-    });
     let authAttempts = 0;
-    window.webContents.on('login', (login, _details, info, callback) => {
+    page.on('login', (login, _details, info, callback) => {
       if (!info.isProxy || !credentials || info.host !== profile.host || info.port !== Number(profile.port)) return;
       login.preventDefault();
       if (++authAttempts > 1) callback();
@@ -103,12 +132,9 @@ app.whenReady().then(() => {
         mode: 'fixed_servers', proxyRules: profile.proxy.toLowerCase() + '://' + profile.host + ':' + profile.port,
       });
       await isolated.closeAllConnections();
-      const startPage = `<!doctype html><meta charset="utf-8"><title>Open website</title>
-        <style>body{font:16px system-ui;margin:10vh auto;max-width:600px}input{padding:12px;width:75%}button{padding:12px}</style>
-        <h1>Open website</h1><form><input aria-label="Website URL" placeholder="https://example.com" required><button>Open</button></form>
-        <script>document.querySelector('form').onsubmit=e=>{e.preventDefault();try{let value=document.querySelector('input').value.trim();let url=new URL(value.includes('://')?value:'https://'+value);if(['https:','http:'].includes(url.protocol))location.href=url.href}catch{}}</script>`;
-      await window.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(startPage));
-      notify();
+      await launch();
+      persist(profiles.map(item => item.id === id ? { ...item, lastOpened: new Date().toISOString() } : item));
+      if (profile.startUrl) void page.loadURL(webAddress(profile.startUrl)).catch(() => {});
     } catch (error) {
       if (!window.isDestroyed()) window.close();
       throw error;
@@ -121,4 +147,6 @@ app.whenReady().then(() => {
   void dashboard.loadFile(dashboardPath);
 });
 app.on('window-all-closed', () => app.quit());
+
+
 

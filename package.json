@@ -18,10 +18,11 @@
     "directories": { "output": "release" },
     "appId": "com.codewithroni.browser",
     "productName": "Anti-Detect Browser",
-    "files": ["dist/**/*", "src/index.html"],
+    "files": ["dist/**/*", "src/*.html"],
     "win": { "target": "nsis" },
     "mac": { "target": "dmg" },
     "linux": { "target": "deb", "category": "Network", "maintainer": "CodeWithRoni" }
   }
 }
+
 
