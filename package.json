@@ -2,27 +2,42 @@
   "name": "anti-detect-browser",
   "version": "0.1.0",
   "private": true,
-  "main": "dist/main.js",
+  "main": "src/main.js",
   "scripts": {
-    "build": "tsc",
+    "build": "vite build --configLoader native",
     "start": "npm run build && electron .",
     "package": "npm run build && electron-builder --publish never"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
     "electron": "^39.8.0",
     "electron-builder": "^26.0.0",
-    "typescript": "^5.9.3"
+    "vite": "^6.4.0",
+    "@vitejs/plugin-vue": "^5.2.0"
   },
   "build": {
-    "directories": { "output": "release" },
+    "directories": {
+      "output": "release"
+    },
     "appId": "com.codewithroni.browser",
     "productName": "Anti-Detect Browser",
-    "files": ["dist/**/*", "src/*.html"],
-    "win": { "target": "nsis" },
-    "mac": { "target": "dmg" },
-    "linux": { "target": "deb", "category": "Network", "maintainer": "CodeWithRoni" }
+    "files": [
+      "dist/**/*",
+      "src/*.js",
+      "src/browser.html"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "deb",
+      "category": "Network",
+      "maintainer": "CodeWithRoni"
+    }
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
   }
 }
-
-

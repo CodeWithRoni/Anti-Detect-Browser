@@ -1,9 +1,4 @@
-<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
-<title>Anti-Detect Browser</title>
-<style>
+
 :root{color-scheme:light;--ink:#17213b;--muted:#53627d;--edge:#dfe5f0;--accent:#4137c4;--surface:#fff}
 *{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:var(--ink);font:14px 'Segoe UI',system-ui,sans-serif}
 .layout{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}
@@ -28,37 +23,3 @@ label{display:grid;gap:6px;margin-bottom:12px;font-weight:600}label input,label 
 .batch{margin:12px 0 0;padding:9px;border:1px solid var(--edge);border-radius:9px;background:white}.batch[hidden]{display:none}
 .row-actions{display:flex;gap:5px;align-items:center}.row-actions button{padding:6px 8px;white-space:nowrap}.row-actions details{position:relative}.row-actions summary{cursor:pointer;list-style:none;border:1px solid var(--edge);border-radius:7px;padding:5px 9px}.row-actions details[open]{display:flex;gap:4px}.tagline{margin-top:4px;font-size:12px;color:var(--muted);font-weight:400}textarea{width:100%;font:inherit;border:1px solid #d4ddeb;border-radius:8px;padding:9px}
 .step{min-height:216px}.step[hidden]{display:none}.editor-dialog{width:min(640px,92vw)}.section-note{color:var(--muted);margin:0 0 14px}
-</style>
-<div class="layout">
-<aside><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Anti-Detect<br>Browser</span></div><nav aria-label="Workspace"><button id="profilesNav" class="selected">Profiles</button><button id="groupsNav">Groups</button><button id="proxiesNav">Proxies</button></nav><div class="workspace">Local workspace</div></aside>
-<main>
-<header><div><h1>Browser profiles</h1><p>Manage profiles and isolated browsing sessions.</p></div><button id="create" class="primary">+ New profile</button></header>
-<div id="count" class="count"></div>
-<div class="work">
-<section>
-<div class="viewbar" aria-label="Profile views"><button type="button" data-view="all">All profiles</button><button type="button" data-view="favorites">Favorites</button><button type="button" data-view="running">Running</button></div><div class="toolbar"><input id="search" aria-label="Search profiles" placeholder="Search profiles."><select id="groups" aria-label="Group"></select><select id="tagsFilter" aria-label="Tag"></select><select id="platforms" aria-label="Platform"></select><select id="proxies" aria-label="Proxy" hidden></select></div>
-<div id="batch" class="actions batch" hidden><strong id="batchCount"></strong><button id="batchGroup">Move to group</button><button id="batchTags">Add tags</button><button id="clearSelection">Clear selection</button></div><div class="panel table"><table><thead><tr><th><input id="selectPage" type="checkbox" aria-label="Select visible profiles"></th><th>Profile</th><th>Profile OS</th><th>Proxy</th><th>Status</th><th>Last opened</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty"></div></div>
-<p id="notice" role="status" class="error"></p>
-</section>
-<section id="detail" class="panel" aria-label="Selected profile"></section>
-</div>
-</main></div>
-<dialog id="editor" class="editor-dialog">
-<form id="form">
-<h2 id="editorTitle">New profile</h2><p class="section-note" id="stepTitle"></p><section class="step" data-step="0">
-<label>Profile name<input name="name" maxlength="120" required autofocus></label>
-<div class="pair"><label>Group<input name="group" maxlength="120"></label><label>Profile OS<select name="platform"></select></label></div>
-<label>Tags<input name="tags" placeholder="QA, Research"></label><label>Notes<textarea name="notes" maxlength="400" rows="2"></textarea></label></section><section class="step" data-step="1" hidden><label>Proxy type<select name="proxy"></select></label>
-<fieldset id="proxyFields" style="border:0;padding:0;margin:0">
-<div class="pair"><label>Username<input name="username" autocomplete="off"></label><label>Password<input name="password" type="password" autocomplete="new-password"></label></div>
-<div class="pair"><label>Host<input name="host"></label><label>Port<input name="port" inputmode="numeric"></label></div>
-<label id="keepLabel" hidden style="display:none"><span><input name="keepCredentials" type="checkbox"> Keep saved login</span></label>
-</fieldset></section><section class="step" data-step="2" hidden><label>Startup URL<input name="startUrl" placeholder="https://example.com"></label><p class="section-note" id="editorRuntime"></p></section>
-<p class="error" id="formError" role="alert"></p>
-<footer class="actions"><button id="stepBack" type="button">Back</button><button id="stepNext" type="button" class="primary">Next</button><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancel" type="button">Cancel</button></footer>
-</form></dialog>
-<dialog id="batchEditor"><form id="batchForm"><h2 id="batchTitle"></h2><label id="batchLabel" for="batchValue"></label><input id="batchValue" maxlength="860"><p id="batchError" class="error" role="alert"></p><footer class="actions"><button class="primary">Apply</button><button type="button" id="batchCancel">Cancel</button></footer></form></dialog>
-<script src="../dist/renderer.js"></script>
-</html>
-
-

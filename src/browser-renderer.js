@@ -1,13 +1,12 @@
 (() => {
-  type State = {name: string; runtime: string; url: string; loading: boolean; back: boolean; forward: boolean};
-  type API = {action(action: string, address?: string): Promise<void>; onState(callback: (state: State) => void): void};
-  const api = (window as unknown as { browser: API }).browser;
-  const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const input = get<HTMLInputElement>('address');
+
+  const api = (window).browser;
+  const get =                        (id) => document.getElementById(id);
+  const input = get                  ('address');
   const error = get('error');
   let currentUrl = '';
   let navigating = false;
-  const act = async (action: string, address?: string) => {
+  const act = async (action, address) => {
     error.textContent = '';
     try { await api.action(action, address); }
     catch (failure) {
@@ -17,7 +16,7 @@
     }
   };
   for (const action of ['back', 'forward', 'reload']) get(action).onclick = () => void act(action);
-  get<HTMLFormElement>('navigation').onsubmit = event => {
+  get                 ('navigation').onsubmit = event => {
     event.preventDefault();
     navigating = true;
     void act('open', input.value).finally(() => { navigating = false; });
@@ -34,9 +33,9 @@
     get('runtime').textContent = 'Running on ' + state.runtime;
     if (state.url !== currentUrl && (document.activeElement !== input || navigating)) input.value = state.url;
     currentUrl = state.url;
-    get<HTMLButtonElement>('back').disabled = !state.back;
-    get<HTMLButtonElement>('forward').disabled = !state.forward;
-    get<HTMLButtonElement>('reload').disabled = !state.url;
+    get                   ('back').disabled = !state.back;
+    get                   ('forward').disabled = !state.forward;
+    get                   ('reload').disabled = !state.url;
     get('progress').hidden = !state.loading;
   });
   input.focus();

@@ -1,16 +1,15 @@
-import { app, BrowserWindow, ipcMain, safeStorage, session } from 'electron';
-import { createBrowser } from './browser';
-import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { isHost, isPort, platforms, Profile, proxyTypes, parseTags, webAddress } from './profile';
+const { app, BrowserWindow, ipcMain, safeStorage, session } = require('electron');
+const { createBrowser } = require('./browser');
+const { randomUUID } = require('node:crypto');
+const { existsSync, readFileSync, renameSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { isHost, isPort, platforms, proxyTypes, parseTags, webAddress } = require('./profile');
 
-type StoredProfile = Profile & { credentials?: string };
-let dashboard: BrowserWindow;
-let profiles: StoredProfile[] = [];
-const runtime = ({ win32: 'Windows', darwin: 'macOS', linux: 'Linux' } as Record<string, string>)[process.platform] ?? process.platform;
-const active = new Map<string, BrowserWindow>();
-const dashboardPath = join(__dirname, '../src/index.html');
+let dashboard;
+let profiles = [];
+const runtime = ({ win32: 'Windows', darwin: 'macOS', linux: 'Linux' })[process.platform] ?? process.platform;
+const active = new Map();
+const dashboardPath = join(__dirname, '../dist/index.html');
 
 app.whenReady().then(() => {
   const store = join(app.getPath('userData'), 'profiles.json');
@@ -24,13 +23,13 @@ app.whenReady().then(() => {
   const notify = () => {
     if (!dashboard.isDestroyed()) dashboard.webContents.send('profiles:changed');
   };
-  const persist = (next: StoredProfile[]) => {
+  const persist = (next) => {
     writeFileSync(store + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
     renameSync(store + '.tmp', store);
     profiles = next;
     notify();
   };
-  const trusted = (event: Electron.IpcMainInvokeEvent) => {
+  const trusted = (event) => {
     if (event.sender !== dashboard.webContents || event.senderFrame !== dashboard.webContents.mainFrame) {
       throw new Error('Invalid dashboard request.');
     }
@@ -43,14 +42,14 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('profiles:save', (event, input) => {
     trusted(event);
-    const field = (key: string) => typeof input?.[key] === 'string' ? input[key] as string : '';
+    const field = (key) => typeof input?.[key] === 'string' ? input[key]           : '';
     const id = field('id');
     const previous = profiles.find(profile => profile.id === id);
     if (id && !previous) throw new Error('Profile not found.');
     if (active.has(id)) throw new Error('Stop the session before editing.');
     const name = field('name').trim();
-    const platform = field('platform') as Profile['platform'];
-    const proxy = field('proxy') as Profile['proxy'];
+    const platform = field('platform');
+    const proxy = field('proxy');
     const host = field('host').trim();
     const port = field('port').trim();
     if (!name || !platforms.includes(platform) || !proxyTypes.includes(proxy)) throw new Error('Check the profile name and platform.');
@@ -66,7 +65,7 @@ app.whenReady().then(() => {
       }
       credentials = safeStorage.encryptString(JSON.stringify({ username, password })).toString('base64');
     }
-    const profile: StoredProfile = {
+    const profile= {
       id: previous?.id ?? randomUUID(), name, platform, proxy, group: field('group').trim(),
       tags: parseTags(field('tags')), notes: field('notes').trim().slice(0, 400),
       startUrl: webAddress(field('startUrl')), favorite: previous?.favorite, lastOpened: previous?.lastOpened,
@@ -75,7 +74,7 @@ app.whenReady().then(() => {
     const next = previous ? profiles.map(item => item.id === id ? profile : item) : [...profiles, profile];
     persist(next);
   });
-  ipcMain.handle('profiles:manage', (event, input: { ids: string[]; action: string; value?: string }) => {
+  ipcMain.handle('profiles:manage', (event, input) => {
     trusted(event);
     if (!Array.isArray(input.ids) || !input.ids.length) throw new Error('Select a profile first.');
     const ids = new Set(input.ids);
@@ -147,6 +146,4 @@ app.whenReady().then(() => {
   void dashboard.loadFile(dashboardPath);
 });
 app.on('window-all-closed', () => app.quit());
-
-
 

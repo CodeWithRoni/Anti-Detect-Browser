@@ -1,10 +1,10 @@
-import { BrowserWindow, ipcMain, Session, WebContentsView } from 'electron';
-import { join } from 'node:path';
+const { BrowserWindow, ipcMain, WebContentsView } = require('electron');
+const { join } = require('node:path');
 
-const pages = new Map<number, WebContentsView>();
+const pages = new Map();
 const toolbarHeight = 88;
 
-ipcMain.handle('browser:action', async (event, action: string, address?: string) => {
+ipcMain.handle('browser:action', async (event, action, address) => {
   const page = pages.get(event.sender.id)?.webContents;
   if (!page || event.senderFrame !== event.sender.mainFrame) throw new Error('Invalid browser request.');
   switch (action) {
@@ -24,7 +24,7 @@ ipcMain.handle('browser:action', async (event, action: string, address?: string)
   }
 });
 
-export function createBrowser(name: string, runtime: string, isolated: Session) {
+function createBrowser(name, runtime, isolated) {
   const window = new BrowserWindow({
     title: name + ' | Anti-Detect Browser', width: 1240, height: 820,
     minWidth: 660, minHeight: 480, autoHideMenuBar: true, backgroundColor: '#f6f8fc',
@@ -53,14 +53,15 @@ export function createBrowser(name: string, runtime: string, isolated: Session) 
   chrome.setWindowOpenHandler(() => ({ action: 'deny' }));
   chrome.on('will-navigate', event => event.preventDefault());
   page.setWindowOpenHandler(() => ({ action: 'deny' }));
-  for (const event of ['will-navigate', 'will-redirect'] as const) {
-    page.on(event, navigation => {
-      if (!/^https?:\/\//i.test(navigation.url)) navigation.preventDefault();
-    });
-  }
-  for (const event of ['did-navigate', 'did-navigate-in-page', 'did-start-loading', 'did-stop-loading'] as const) {
-    page.on(event, report);
-  }
+  const restrictNavigation = (navigation) => {
+    if (!/^https?:\/\//i.test(navigation.url)) navigation.preventDefault();
+  };
+  page.on('will-navigate', restrictNavigation);
+  page.on('will-redirect', restrictNavigation);
+  page.on('did-navigate', report);
+  page.on('did-navigate-in-page', report);
+  page.on('did-start-loading', report);
+  page.on('did-stop-loading', report);
   chrome.on('did-finish-load', report);
   page.on('did-start-navigation', ({ url, isMainFrame }) => {
     if (!isMainFrame || !/^https?:\/\//i.test(url) || window.contentView.children.includes(view)) return;
@@ -70,3 +71,4 @@ export function createBrowser(name: string, runtime: string, isolated: Session) 
   return { window, page, launch: () => window.loadFile(join(__dirname, '../src/browser.html')) };
 }
 
+module.exports = { createBrowser };
