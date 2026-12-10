@@ -30,7 +30,9 @@
   });
   api.onState(state => {
     get('profile').textContent = state.name;
-    get('runtime').textContent = 'Running on ' + state.runtime;
+    get('runtime').textContent = state.runtime;
+    get('chromium').textContent = 'Chromium ' + state.chromium;
+    get('proxyMode').textContent = state.proxyMode === 'Direct' ? 'Direct connection' : state.proxyMode + ' proxy configured';
     if (state.url !== currentUrl && (document.activeElement !== input || navigating)) input.value = state.url;
     currentUrl = state.url;
     get                   ('back').disabled = !state.back;

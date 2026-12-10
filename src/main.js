@@ -45,7 +45,7 @@ app.whenReady().then(() => {
     const field = (key) => typeof input?.[key] === 'string' ? input[key]           : '';
     const id = field('id');
     const previous = profiles.find(profile => profile.id === id);
-    if (id && !previous) throw new Error('Profile not found.');
+    if (id && (!previous || previous.deletedAt)) throw new Error('Profile not found.');
     if (active.has(id)) throw new Error('Stop the session before editing.');
     const name = field('name').trim();
     const platform = field('platform');
@@ -76,13 +76,36 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('profiles:manage', (event, input) => {
     trusted(event);
-    if (!Array.isArray(input.ids) || !input.ids.length) throw new Error('Select a profile first.');
+    if (input?.action === 'create-many') {
+      const names = typeof input.value === 'string' ? input.value.split('\n').map(name => name.trim()).filter(Boolean) : [];
+      if (!names.length || names.length > 500 || names.some(name => name.length > 120)) {
+        throw new Error('Enter 1 to 500 names, up to 120 characters each.');
+      }
+      if (!platforms.includes(input.platform)) throw new Error('Select Windows or macOS.');
+      persist([...profiles, ...names.map(name => ({
+        id: randomUUID(), name, platform: input.platform, proxy: 'Direct', host: '', port: '', group: '',
+      }))]);
+      return;
+    }
+    if (!Array.isArray(input?.ids) || !input.ids.length) throw new Error('Select a profile first.');
     const ids = new Set(input.ids);
     const matches = profiles.filter(profile => ids.has(profile.id));
     if (matches.length !== ids.size) throw new Error('A selected profile no longer exists.');
     const value = typeof input.value === 'string' ? input.value.trim() : '';
     const [profile] = matches;
+    if (matches.some(item => Boolean(item.deletedAt) !== (input.action === 'restore'))) {
+      throw new Error('The selection contains profiles outside this view.');
+    }
     switch (input.action) {
+      case 'trash': {
+        if (matches.some(item => active.has(item.id))) throw new Error('Stop running profiles before moving them to the Recycle Bin.');
+        const deletedAt = new Date().toISOString();
+        persist(profiles.map(item => ids.has(item.id) ? { ...item, deletedAt } : item));
+        break;
+      }
+      case 'restore':
+        persist(profiles.map(item => ids.has(item.id) ? { ...item, deletedAt: undefined } : item));
+        break;
       case 'favorite':
         persist(profiles.map(item => ids.has(item.id) ? { ...item, favorite: !item.favorite } : item));
         break;
@@ -108,14 +131,15 @@ app.whenReady().then(() => {
     const current = active.get(id);
     if (current) return current.focus();
     const profile = profiles.find(item => item.id === id);
-    if (!profile) throw new Error('Profile not found.');
-    if (profile.platform === 'iOS' || profile.platform === 'Android') throw new Error('This profile requires its mobile runtime.');
+    if (!profile || profile.deletedAt) throw new Error('Profile not found.');
+    if (!platforms.includes(profile.platform)) throw new Error('Choose Windows or macOS for this profile.');
+    if (profile.platform !== runtime) throw new Error('Open this profile on ' + profile.platform + '.');
     if (profile.credentials && profile.proxy.startsWith('SOCKS')) throw new Error('Authenticated SOCKS requires a separate transport integration.');
     const credentials = profile.credentials
       ? JSON.parse(safeStorage.decryptString(Buffer.from(profile.credentials, 'base64')))
       : undefined;
     const isolated = session.fromPartition('persist:profile-' + profile.id);
-    const { window, page, launch } = createBrowser(profile.name, runtime, isolated);
+    const { window, page, launch } = createBrowser(profile.name, runtime, isolated, profile.proxy);
     active.set(id, window);
     window.on('closed', () => { active.delete(id); notify(); });
     isolated.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));

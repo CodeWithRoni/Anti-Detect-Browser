@@ -2,9 +2,16 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 
 const api = window.profiles;
-const platforms = ['Windows', 'macOS', 'Linux', 'iOS', 'Android'];
+const platforms = ['Windows', 'macOS'];
 const proxies = ['Direct', 'HTTP', 'HTTPS', 'SOCKS4', 'SOCKS5'];
-const views = ['All profiles', 'Favorites', 'Running'];
+const views = ['All profiles', 'Favorites', 'Running', 'Recycle Bin'];
+const theme = ref(localStorage.getItem('dashboard-theme') === 'dark' ? 'dark' : 'light');
+document.documentElement.dataset.theme = theme.value;
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme.value;
+  localStorage.setItem('dashboard-theme', theme.value);
+}
 const rows = ref([]);
 const selected = ref('');
 const checked = ref([]);
@@ -27,7 +34,8 @@ const groups = computed(() => options(rows.value.map(row => row.group)));
 const tags = computed(() => options(rows.value.flatMap(row => row.tags ?? [])));
 const running = computed(() => rows.value.filter(row => row.running).length);
 const visible = computed(() => rows.value.filter(row =>
-  (!filters.group || row.group === filters.group)
+  (Boolean(row.deletedAt) === (view.value === 'Recycle Bin'))
+  && (!filters.group || row.group === filters.group)
   && (!filters.tag || row.tags?.includes(filters.tag))
   && (!filters.platform || row.platform === filters.platform)
   && (navigation.value !== 'Proxies' || !filters.proxy || row.proxy === filters.proxy)
@@ -37,9 +45,9 @@ const visible = computed(() => rows.value.filter(row =>
 const current = computed(() => visible.value.find(row => row.id === selected.value));
 const visibleSelected = computed(() => visible.value.filter(row => checked.value.includes(row.id)).length);
 const allSelected = computed(() => visible.value.length > 0 && visibleSelected.value === visible.value.length);
-const mobile = platform => platform === 'iOS' || platform === 'Android';
-const status = row => row.running ? 'Running' : row.platform === 'iOS' ? 'Cloud setup required'
-  : row.platform === 'Android' ? 'Mobile runtime required' : 'Ready';
+const canLaunch = row => platforms.includes(row.platform) && row.platform === row.runtime;
+const status = row => row.deletedAt ? 'In Recycle Bin' : row.running ? 'Running'
+  : canLaunch(row) ? 'Ready' : platforms.includes(row.platform) ? 'Requires ' + row.platform : 'Select Windows or macOS';
 const message = error => String(error?.message ?? error).replace(/^Error invoking remote method '[^']+': Error: /, '');
 
 async function refresh() {
@@ -102,7 +110,7 @@ async function submitProfile() {
   } finally { busy.value = false; }
 }
 function openBatch(action) {
-  Object.assign(batch, { action, value: '' });
+  Object.assign(batch, { action, value: '', platform: navigator.platform.startsWith('Mac') ? 'macOS' : 'Windows' });
   batchError.value = '';
   batchEditor.value.showModal();
 }
@@ -128,14 +136,14 @@ function manage(row, action) { return run(() => api.manage({ ids: [row.id], acti
         <button v-for="item in ['Profiles', 'Groups', 'Proxies']" :key="item" :class="{ selected: navigation === item }"
           :aria-pressed="navigation === item" @click="navigation = item">{{ item }}</button>
       </nav>
-      <div class="workspace">Local workspace</div>
+      <div class="workspace"><button @click="toggleTheme">{{ theme === 'dark' ? 'Light mode' : 'Dark mode' }}</button></div>
     </aside>
     <main>
       <header>
         <div><h1>Browser profiles</h1><p>Manage profiles and isolated browsing sessions.</p></div>
-        <button class="primary" @click="openEditor()">+ New profile</button>
+        <div class="actions"><button @click="openBatch('create-many')">Bulk create</button><button class="primary" @click="openEditor()">+ New profile</button></div>
       </header>
-      <div class="count">{{ rows.length }} profiles / {{ running }} running</div>
+      <div class="count">{{ rows.filter(row => !row.deletedAt).length }} profiles / {{ running }} running</div>
       <div class="work">
         <section>
           <div class="viewbar" aria-label="Profile views">
@@ -151,7 +159,7 @@ function manage(row, action) { return run(() => api.manage({ ids: [row.id], acti
           </div>
           <div v-if="checked.length" class="actions batch">
             <strong>{{ checked.length }} selected</strong>
-            <button @click="openBatch('group')">Move to group</button><button @click="openBatch('tags')">Add tags</button>
+            <template v-if="view !== 'Recycle Bin'"><button @click="openBatch('group')">Move to group</button><button @click="openBatch('tags')">Add tags</button></template>
             <button @click="checked = []">Clear selection</button>
           </div>
           <div class="panel table">
@@ -164,14 +172,14 @@ function manage(row, action) { return run(() => api.manage({ ids: [row.id], acti
                   <td><input v-model="checked" type="checkbox" :value="row.id" :aria-label="'Select ' + row.name" @click.stop></td>
                   <td>{{ row.name }}<div class="tagline">{{ [row.group || 'Ungrouped', ...(row.tags ?? [])].join(' / ') }}</div></td>
                   <td>{{ row.platform }}</td><td>{{ row.proxy }}</td>
-                  <td><span class="status" :class="{ running: row.running, ready: !mobile(row.platform) && !row.running }">{{ status(row) }}</span></td>
+                  <td><span class="status" :class="{ running: row.running, ready: canLaunch(row) && !row.running && !row.deletedAt }">{{ status(row) }}</span></td>
                   <td>{{ row.lastOpened ? dateTime.format(new Date(row.lastOpened)) : 'Never' }}</td>
                   <td><div class="row-actions" @click.stop>
-                    <button v-if="!mobile(row.platform)" class="primary" @click="run(() => api.launch(row.id))">{{ row.running ? 'Open' : 'Launch' }}</button>
-                    <details><summary :aria-label="'More actions for ' + row.name">More</summary>
+                    <button v-if="canLaunch(row) && !row.deletedAt" class="primary" @click="run(() => api.launch(row.id))">{{ row.running ? 'Open' : 'Launch' }}</button>
+                    <button v-if="row.deletedAt" @click="manage(row, 'restore')">Restore</button><details v-else><summary :aria-label="'More actions for ' + row.name">More</summary>
                       <button :disabled="row.running" @click="openEditor(row)">Edit</button>
                       <button @click="manage(row, 'favorite')">{{ row.favorite ? 'Unfavorite' : 'Favorite' }}</button>
-                      <button @click="manage(row, 'duplicate')">Duplicate</button>
+                      <button @click="manage(row, 'duplicate')">Duplicate</button><button :disabled="row.running" @click="manage(row, 'trash')">Move to Recycle Bin</button>
                       <button v-if="row.running" @click="run(() => api.stop(row.id))">Stop</button>
                     </details>
                   </div></td>
@@ -186,14 +194,14 @@ function manage(row, action) { return run(() => api.manage({ ids: [row.id], acti
           <h2>{{ current?.name ?? 'Profile details' }}</h2>
           <template v-if="current">
             <dl><dt>Profile OS</dt><dd>{{ current.platform }}</dd>
-              <dt>Runtime</dt><dd>{{ mobile(current.platform) ? 'Requires setup' : current.runtime }}</dd>
+              <dt>Runtime</dt><dd>{{ current.runtime }}</dd>
               <dt>Group</dt><dd>{{ current.group || 'Ungrouped' }}</dd>
               <dt>Proxy</dt><dd>{{ current.proxy }}</dd>
               <dt>Session</dt><dd>{{ status(current) }}</dd></dl>
-            <p v-if="!mobile(current.platform) && current.platform !== current.runtime" class="muted">Local sessions run on {{ current.runtime }}. Native testing requires {{ current.platform }}.</p>
+            <p v-if="platforms.includes(current.platform) && !canLaunch(current)" class="muted">Local sessions run on {{ current.runtime }}. Native testing requires {{ current.platform }}.</p>
             <p v-if="current.notes" class="muted">{{ current.notes }}</p>
-            <footer class="actions">
-              <button v-if="!mobile(current.platform)" class="primary" @click="run(() => api.launch(current.id))">{{ current.running ? 'Open session' : 'Launch' }}</button>
+            <footer v-if="!current.deletedAt" class="actions">
+              <button v-if="canLaunch(current) && !current.deletedAt" class="primary" @click="run(() => api.launch(current.id))">{{ current.running ? 'Open session' : 'Launch' }}</button>
               <button v-if="current.running" @click="run(() => api.stop(current.id))">Stop</button>
               <button :disabled="current.running" @click="openEditor(current)">Edit</button>
             </footer>
@@ -239,8 +247,9 @@ function manage(row, action) { return run(() => api.manage({ ids: [row.id], acti
 
   <dialog ref="batchEditor">
     <form @submit.prevent="submitBatch">
-      <h2>{{ batch.action === 'group' ? 'Move to group' : 'Add tags' }}</h2>
-      <label>{{ batch.action === 'group' ? 'Group name (blank to ungroup)' : 'Tags, separated by commas' }}
+      <h2>{{ batch.action === 'create-many' ? 'Bulk create' : batch.action === 'group' ? 'Move to group' : 'Add tags' }}</h2>
+      <template v-if="batch.action === 'create-many'"><label>Profile OS<select v-model="batch.platform"><option v-for="item in platforms" :key="item">{{ item }}</option></select></label><label>One profile name per line<textarea v-model="batch.value" rows="8" maxlength="60500" required></textarea></label></template>
+      <label v-else>{{ batch.action === 'group' ? 'Group name (blank to ungroup)' : 'Tags, separated by commas' }}
         <input v-model="batch.value" maxlength="860" autofocus></label>
       <p class="error" role="alert">{{ batchError }}</p>
       <footer class="actions"><button class="primary" :disabled="busy">Apply</button>

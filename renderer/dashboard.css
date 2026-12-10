@@ -23,3 +23,11 @@ label{display:grid;gap:6px;margin-bottom:12px;font-weight:600}label input,label 
 .batch{margin:12px 0 0;padding:9px;border:1px solid var(--edge);border-radius:9px;background:white}.batch[hidden]{display:none}
 .row-actions{display:flex;gap:5px;align-items:center}.row-actions button{padding:6px 8px;white-space:nowrap}.row-actions details{position:relative}.row-actions summary{cursor:pointer;list-style:none;border:1px solid var(--edge);border-radius:7px;padding:5px 9px}.row-actions details[open]{display:flex;gap:4px}.tagline{margin-top:4px;font-size:12px;color:var(--muted);font-weight:400}textarea{width:100%;font:inherit;border:1px solid #d4ddeb;border-radius:8px;padding:9px}
 .step{min-height:216px}.step[hidden]{display:none}.editor-dialog{width:min(640px,92vw)}.section-note{color:var(--muted);margin:0 0 14px}
+
+:root[data-theme="dark"]{color-scheme:dark;--ink:#edf0fa;--muted:#aebbd6;--edge:#3b4760;--accent:#5449d8;--surface:#242e44}
+[data-theme="dark"] body{background:#191f2e}
+[data-theme="dark"] button:not(.primary),[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea,[data-theme="dark"] dialog,[data-theme="dark"] .batch{background:var(--surface);border-color:var(--edge);color:var(--ink)}
+[data-theme="dark"] th,[data-theme="dark"] tbody tr:hover,[data-theme="dark"] tbody tr.selected{background:#303b55;color:var(--ink)}
+[data-theme="dark"] th,[data-theme="dark"] td{border-color:var(--edge)}
+[data-theme="dark"] .viewbar .selected,[data-theme="dark"] nav .selected{background:#453c81}
+[data-theme="dark"] .error{color:#ffafbf}

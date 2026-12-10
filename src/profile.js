@@ -1,4 +1,4 @@
-const platforms = ['Windows', 'macOS', 'Linux', 'iOS', 'Android'];
+const platforms = ['Windows', 'macOS'];
 const proxyTypes = ['Direct', 'HTTP', 'HTTPS', 'SOCKS4', 'SOCKS5'];
 
 function isPort(port) {

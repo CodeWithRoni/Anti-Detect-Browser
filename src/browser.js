@@ -24,7 +24,7 @@ ipcMain.handle('browser:action', async (event, action, address) => {
   }
 });
 
-function createBrowser(name, runtime, isolated) {
+function createBrowser(name, runtime, isolated, proxyMode) {
   const window = new BrowserWindow({
     title: name + ' | Anti-Detect Browser', width: 1240, height: 820,
     minWidth: 660, minHeight: 480, autoHideMenuBar: true, backgroundColor: '#f6f8fc',
@@ -44,7 +44,7 @@ function createBrowser(name, runtime, isolated) {
   const report = () => {
     if (chrome.isDestroyed() || page.isDestroyed()) return;
     chrome.send('browser:state', {
-      name, runtime, url: page.getURL(), loading: page.isLoading(),
+      name, runtime, chromium: process.versions.chrome, proxyMode, url: page.getURL(), loading: page.isLoading(),
       back: page.navigationHistory.canGoBack(), forward: page.navigationHistory.canGoForward(),
     });
   };
