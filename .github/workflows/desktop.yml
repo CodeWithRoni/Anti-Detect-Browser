@@ -1,0 +1,78 @@
+name: Build desktop installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the installers as a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifact: desktop-windows
+          - os: macos-latest
+            script: dist:mac
+            artifact: desktop-mac
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: desktop/dist/*
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: installers
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tag="v$(node -p 'require("./desktop/package.json").version')"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          exes=(installers/*.exe)
+          dmgs=(installers/*.dmg)
+          if [ "${#exes[@]}" -eq 0 ] && [ "${#dmgs[@]}" -eq 0 ]; then
+            echo "No exe or dmg files found."
+            exit 1
+          fi
+          gh release create "$tag" "${exes[@]}" "${dmgs[@]}" installers/*.zip --target "$GITHUB_SHA" --title "AntiDetect Browser $tag" --generate-notes
