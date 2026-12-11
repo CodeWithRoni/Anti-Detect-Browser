@@ -5,29 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AntiDetect Browser</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workspace.css">
 </head>
 <body>
 <div id="app">
   <aside id="sidebar">
     <div class="brand">
       <img src="icon-64.png" alt="AntiDetect Browser logo">
-      <div><div class="brand-name">AntiDetect Browser</div><div class="brand-sub" data-i18n="subtitle">Anti Detect Browser</div></div>
+      <div class="brand-name">AntiDetect Browser</div>
     </div>
-    <nav id="nav">
+    <nav id="nav" aria-label="Workspace">
       <div class="nav-section" data-i18n="browserProfile">Browser Profile</div>
-      <button data-view="profiles" class="active"><span class="ic">▦</span> <span data-i18n="profileList">Profile List</span> <span class="badge" id="navProfileCount">0</span></button>
-      <button data-view="groups"><span class="ic">◫</span> <span data-i18n="profileGroups">Profile Groups</span></button>
-      <button data-view="recycle"><span class="ic">♻</span> <span data-i18n="recycleBin">Recycle Bin</span> <span class="badge soft" id="navRecycleCount">0</span></button>
+      <button data-view="profiles" title="Profile List" class="active" aria-current="page"><span class="ic">▦</span> <span data-i18n="profileList">Profile List</span> <span class="badge" id="navProfileCount">0</span></button>
+      <button data-view="groups" title="Profile Groups"><span class="ic">◫</span> <span data-i18n="profileGroups">Profile Groups</span></button>
+      <button data-view="recycle" title="Recycle Bin"><span class="ic">♻</span> <span data-i18n="recycleBin">Recycle Bin</span> <span class="badge soft" id="navRecycleCount">0</span></button>
       <div class="nav-section" data-i18n="resources">Resources</div>
-      <button data-view="proxies"><span class="ic">⇄</span> <span data-i18n="proxyResources">Proxy Resources</span></button>
-      <button data-view="extensions"><span class="ic">🧩</span> <span data-i18n="extensions">Extensions</span></button>
+      <button data-view="proxies" title="Proxy Resources"><span class="ic">⇄</span> <span data-i18n="proxyResources">Proxy Resources</span></button>
+      <button data-view="extensions" title="Extensions"><span class="ic">🧩</span> <span data-i18n="extensions">Extensions</span></button>
       <div class="nav-section" data-i18n="automation">Automation</div>
-      <button data-view="synchronizer"><span class="ic">⛓</span> <span data-i18n="synchronizer">Synchronizer</span></button>
+      <button data-view="synchronizer" title="Synchronizer"><span class="ic">⛓</span> <span data-i18n="synchronizer">Synchronizer</span></button>
       <div class="nav-section" data-i18n="team">Team</div>
-      <button data-view="team"><span class="ic">◎</span> <span data-i18n="teamSync">Team / Sync</span></button>
-      <button data-view="logs"><span class="ic">☰</span> <span data-i18n="operationLogs">Operation Logs</span></button>
+      <button data-view="team" title="Team / Sync"><span class="ic">◎</span> <span data-i18n="teamSync">Team / Sync</span></button>
+      <button data-view="logs" title="Operation Logs"><span class="ic">☰</span> <span data-i18n="operationLogs">Operation Logs</span></button>
       <div class="nav-section" data-i18n="system">System</div>
-      <button data-view="settings"><span class="ic">⚙</span> <span data-i18n="settings">Settings</span></button>
+      <button data-view="settings" title="Settings"><span class="ic">⚙</span> <span data-i18n="settings">Settings</span></button>
     </nav>
     <div class="side-foot">
       <div id="syncStatus" class="sync-status">Local mode</div>
@@ -67,27 +68,28 @@
         <div class="sum"><span class="sum-ic green">●</span><div><strong id="statRunning">0</strong><span data-i18n="runningNow">Running Now</span></div></div>
         <div class="sum"><span class="sum-ic cyan">◫</span><div><strong id="statGroups">0</strong><span data-i18n="groups">Groups</span></div></div>
         <div class="sum"><span class="sum-ic blue">⇄</span><div><strong id="statProxy">0</strong><span data-i18n="withProxy">With Proxy</span></div></div>
-        <span class="spacer"></span>
-        <span class="unlimited-note" data-i18n="unlimited">∞ Unlimited profiles · no daily limits</span>
       </div>
-      <div class="toolbar">
-        <button class="btn primary" id="btnNew" data-perm="create" data-i18n="createProfile">+ Create Profile</button>
-        <button class="btn" id="btnBulk" data-perm="bulkCreate" data-i18n="bulkCreate">Bulk Create</button>
-        <button class="btn" id="btnBulkImport" data-perm="bulkImport" data-i18n="bulkImport">Bulk Import</button>
-        <button class="btn" id="btnBulkEdit" data-perm="bulkEdit" data-i18n="bulkEdit">Bulk Edit</button>
-        <button class="btn" id="btnOpenSelected" data-perm="open" data-i18n="openBatches">Open in Batches</button>
-        <button class="btn" id="btnExportSelected" data-i18n="export">Export</button>
-        <button class="btn danger-ghost" id="btnDeleteSelected" data-perm="delete" data-i18n="delete">Delete</button>
-        <span class="spacer"></span>
-        <input id="search" type="search" placeholder="Search name, tag, proxy, seed…">
-        <select id="groupFilter"><option value="">All Groups</option></select>
-        <select id="statusFilter"><option value="">All Status</option><option value="running">Running</option><option value="stopped">Stopped</option></select>
-        <select id="profileStatusFilter" title="Profile status"><option value="">All Profile Status</option><option value="active">Active</option><option value="warming">Warming</option><option value="live">Live</option><option value="banned">Banned</option><option value="archived">Archived</option></select>
+      <div class="card profile-controls">
+        <div class="toolbar profile-actions">
+          <button class="btn primary" id="btnNew" data-perm="create" data-i18n="createProfile">+ Create Profile</button>
+          <button class="btn" id="btnBulk" data-perm="bulkCreate" data-i18n="bulkCreate">Bulk Create</button>
+          <button class="btn" id="btnBulkImport" data-perm="bulkImport" data-i18n="bulkImport">Bulk Import</button>
+          <button class="btn" id="btnBulkEdit" data-perm="bulkEdit" data-i18n="bulkEdit">Bulk Edit</button>
+          <button class="btn" id="btnOpenSelected" data-perm="open" data-i18n="openBatches">Open in Batches</button>
+          <button class="btn" id="btnExportSelected" data-i18n="export">Export</button>
+          <button class="btn danger-ghost" id="btnDeleteSelected" data-perm="delete" data-i18n="delete">Delete</button>
+        </div>
+        <div class="toolbar profile-filters">
+          <input id="search" type="search" aria-label="Search profiles" placeholder="Search profiles">
+          <select id="groupFilter" aria-label="Filter by group"><option value="">All Groups</option></select>
+          <select id="statusFilter" aria-label="Filter by running status"><option value="">All Status</option><option value="running">Running</option><option value="stopped">Stopped</option></select>
+          <select id="profileStatusFilter" title="Profile status"><option value="">All Profile Status</option><option value="active">Active</option><option value="warming">Warming</option><option value="live">Live</option><option value="banned">Banned</option><option value="archived">Archived</option></select>
+        </div>
       </div>
       <div class="card table-card">
         <div class="table-wrap"><table>
           <thead><tr>
-            <th class="cb"><input type="checkbox" id="checkAll"></th><th class="no-h">No.</th>
+            <th class="cb"><input type="checkbox" id="checkAll" aria-label="Select all visible profiles"></th><th class="no-h">No.</th>
             <th data-i18n="profileName">Profile Name</th><th data-i18n="group">Group</th><th data-i18n="tags">Tags</th>
             <th data-i18n="proxy">Proxy</th><th data-i18n="fingerprint">Fingerprint</th><th data-i18n="status">Status</th>
             <th data-i18n="lastOpened">Last Opened</th><th class="actions-h" data-i18n="operation">Operation</th>
@@ -95,7 +97,7 @@
           <tbody id="profileRows"></tbody>
         </table></div>
         <div id="emptyState" class="empty" hidden><h3 data-i18n="noProfiles">No profiles yet</h3>
-          <p>Create your first profile, or bulk-create hundreds instantly — browser data folders are created lazily on first launch. Right-click a profile for more actions.</p></div>
+          <p>Create a profile or import an existing list to get started.</p></div>
         <div class="pager"><span id="pagerInfo"></span><span class="spacer"></span>
           <button class="btn small" id="pagePrev" data-i18n="prev">‹ Prev</button><span id="pageInfo"></span>
           <button class="btn small" id="pageNext" data-i18n="next">Next ›</button></div>

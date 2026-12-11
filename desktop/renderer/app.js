@@ -17,6 +17,11 @@ let lang = params.get('lang') || localStorage.getItem('antidetect-lang') || 'en'
 const t = (key) => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 function applyI18n() {
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$('#nav button').forEach((button) => {
+    const label = button.querySelector('[data-i18n]').textContent;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  });
   $('#search').placeholder = t('searchPlaceholder');
   $('#langSelect').value = lang;
   const sl = $('#settingsLang'); if (sl) sl.value = lang;
@@ -184,7 +189,12 @@ const VIEWS = {
 let currentView = 'profiles';
 function switchView(view) {
   currentView = view;
-  $$('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  $$('#nav button').forEach((button) => {
+    const active = button.dataset.view === view;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
   $$('.view').forEach((v) => { v.hidden = v.id !== 'view-' + view; });
   const [title, sub, section] = VIEWS[view];
   $('#viewTitle').textContent = t(title);
@@ -199,7 +209,8 @@ $$('#nav button').forEach((btn) => btn.addEventListener('click', () => switchVie
 
 function maskProxyStr(p) {
   if (!p) return `<span class="muted">${t('directNoProxy')}</span>`;
-  return `<span class="mono">${esc(p.replace(/(:\/\/[^:@/]+:)[^@/]+@/, '$1••••@').replace(/^([^:]+:\d+:[^:]+:).+$/, '$1••••'))}</span>`;
+  const masked = esc(p.replace(/(:\/\/[^:@/]+:)[^@/]+@/, '$1••••@').replace(/^([^:]+:\d+:[^:]+:).+$/, '$1••••'));
+  return `<span class="mono" title="${masked}">${masked}</span>`;
 }
 function proxyCell(p) {
   const country = p.proxyCountryCode ? ` <span class="tag proxy-country-chip">${esc(p.proxyCountryCode)}${p.proxyCountry ? ' · ' + esc(p.proxyCountry) : ''}</span>` : '';
@@ -213,13 +224,19 @@ function proxyCell(p) {
   // without opening the edit dialog. Handled by the delegated
   // [data-proxy-check] listener below.
   return maskProxyStr(p.proxy) + country
-    + `<div class="proxy-row-check"><button class="btn small" data-proxy-check="${esc(p.proxy)}">Check Proxy</button><span class="proxy-result muted" data-proxy-result></span></div>`;
+    + `<div class="proxy-row-check"><button class="btn small row-proxy-button" data-proxy-check="${esc(p.proxy)}">${rowIcon('check')}<span>Check Proxy</span></button><span class="proxy-result muted" data-proxy-result aria-live="polite"></span></div>`;
 }
 function fmtTime(iso) {
   if (!iso) return `<span class="muted">${t('never')}</span>`;
-  const d = new Date(iso), mins = Math.round((Date.now() - d) / 60000);
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return `<span class="muted">${t('never')}</span>`;
+  const mins = Math.round((Date.now() - d) / 60000);
   const rel = mins < 1 ? 'just now' : mins < 60 ? `${mins}m ago` : mins < 1440 ? `${Math.round(mins / 60)}h ago` : `${Math.round(mins / 1440)}d ago`;
-  return `${rel}<div class="psub">${d.toLocaleString()}</div>`;
+  return `<time datetime="${d.toISOString()}" title="${esc(d.toLocaleString())}">
+    <span class="row-primary">${rel}</span>
+    <span class="row-meta">${esc(d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
+    <span class="row-meta">${esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' }))}</span>
+  </time>`;
 }
 function filteredProfiles() {
   const q = $('#search').value.trim().toLowerCase();
@@ -240,10 +257,17 @@ const CHIP_COLORS = ['#0EDAC6', '#1075E9', '#0FA6DA', '#e5484d', '#f59e0b', '#06
 const chipColor = (n) => CHIP_COLORS[Math.abs(Number(n) || 0) % CHIP_COLORS.length];
 const COLOR_LABELS = { red: '#e5484d', orange: '#f97316', yellow: '#f59e0b', green: '#22c55e', blue: '#1075E9', violet: '#7c5cff', pink: '#ec4899', grey: '#94a3b8' };
 const PROFILE_STATUSES = { active: 'Active', warming: 'Warming', live: 'Live', banned: 'Banned', archived: 'Archived' };
-const statusPill = (s) => {
-  const key = PROFILE_STATUSES[s] ? s : 'active';
-  const colors = { active: 'var(--green)', warming: '#f59e0b', live: 'var(--blue)', banned: 'var(--red)', archived: 'var(--faint)' };
-  return `<span class="tag" style="color:${colors[key]};border-color:${colors[key]}55">${PROFILE_STATUSES[key]}</span>`;
+const ROW_ICON_PATHS = {
+  edit: '<path d="m12 5 3 3M4 16l1-4L13 4a2 2 0 0 1 3 3l-8 8-4 1Z"/>',
+  clone: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>',
+  delete: '<path d="M3 5h14M7 5V3h6v2m2 0-.7 11H5.7L5 5m3 4v4m4-4v4"/>',
+  check: '<path d="M2 10h4l2-5 4 10 2-5h4"/>',
+  group: '<path d="M3 6a1 1 0 0 1 1-1h4l2 2h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',
+};
+function rowIcon(name) { return `<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ROW_ICON_PATHS[name]}</svg>`; }
+const statusPill = (status) => {
+  const key = Object.hasOwn(PROFILE_STATUSES, status) ? status : 'active';
+  return `<span class="row-lifecycle lifecycle-${key}">${PROFILE_STATUSES[key]}</span>`;
 };
 
 function render() {
@@ -286,21 +310,31 @@ function render() {
     const info = state.runningInfo && state.runningInfo[p.id];
     return `<tr data-row="${p.id}">
       <td class="cb"><input type="checkbox" class="row-check" data-id="${p.id}" ${selected.has(p.id) ? 'checked' : ''}></td>
-      <td><span class="no-chip" style="background:${chipColor(p.number)}">${esc(p.number ?? '')}</span></td>
-      <td><div class="pname">${p.colorLabel && COLOR_LABELS[p.colorLabel] ? `<span class="color-dot" style="background:${COLOR_LABELS[p.colorLabel]}" title="Color label: ${esc(p.colorLabel)}"></span>` : ''}${esc(p.name)}</div><div class="psub">${esc(fp.language || '')} · ${esc(fp.timezone || '')}${info && info.cdpUrl ? ` · CDP ${esc(info.cdpUrl)}` : ''}</div></td>
-      <td>${p.group ? `<span class="tag group">${esc(p.group)}</span>` : '<span class="muted">—</span>'}</td>
-      <td>${(p.tags || []).map((tg) => `<span class="tag">${esc(tg)}</span>`).join('') || '<span class="muted">—</span>'}</td>
-      <td>${proxyCell(p)}</td>
-      <td><span class="mono">#${esc(fp.seed)}</span><div class="psub">${esc(fp.platform || '')} · ${esc(fp.hardwareConcurrency || '')} cores · ${esc(fp.screen || '')} · ${esc(fp.colorDepth || 24)}-bit${fp.devicePixelRatio && fp.devicePixelRatio !== 1 ? ' · DPR ' + esc(fp.devicePixelRatio) : ''}</div></td>
-      <td><span class="status ${isRunning ? 'running' : 'stopped'}"><span class="dot"></span>${isRunning ? t('running') : t('stopped')}</span><div style="margin-top:4px">${statusPill(p.status)}</div></td>
-      <td>${fmtTime(p.lastOpenedAt)}</td>
+      <td><span class="no-chip row-number" style="--number-hue:${chipColor(p.number)}">${esc(p.number ?? '')}</span></td>
+      <td class="row-detail row-profile">
+        <div class="pname row-primary" title="${esc(p.name)}">${p.colorLabel && COLOR_LABELS[p.colorLabel] ? `<span class="color-dot" style="background:${COLOR_LABELS[p.colorLabel]}" title="Color label: ${esc(p.colorLabel)}"></span>` : ''}${esc(p.name)}</div>
+        ${fp.language ? `<div class="row-meta">${esc(fp.language)}</div>` : ''}
+        ${fp.timezone ? `<div class="row-meta" title="${esc(fp.timezone)}">${esc(fp.timezone)}</div>` : ''}
+        ${info && info.cdpUrl ? `<div class="row-meta row-endpoint" title="${esc(info.cdpUrl)}">CDP <span>${esc(info.cdpUrl)}</span></div>` : ''}
+      </td>
+      <td>${p.group ? `<span class="tag group row-group">${rowIcon('group')}${esc(p.group)}</span>` : '<span class="muted">—</span>'}</td>
+      <td><div class="row-tags">${(p.tags || []).map((tg) => `<span class="tag row-tag">${esc(tg)}</span>`).join('') || '<span class="muted">-</span>'}</div></td>
+      <td class="row-detail row-proxy">${proxyCell(p)}</td>
+      <td class="row-detail row-device">
+        <div class="mono row-primary">#${esc(fp.seed)}</div>
+        <div class="row-meta">${esc([fp.platform, fp.hardwareConcurrency && `${fp.hardwareConcurrency} cores`].filter(Boolean).join(' · '))}</div>
+        <div class="row-meta">${esc([fp.screen, `${fp.colorDepth || 24}-bit`].filter(Boolean).join(' · '))}</div>
+        ${fp.devicePixelRatio && fp.devicePixelRatio !== 1 ? `<div class="row-meta">DPR ${esc(fp.devicePixelRatio)}</div>` : ''}
+      </td>
+      <td class="row-detail row-status"><div class="row-state"><span class="status ${isRunning ? 'running' : 'stopped'}"><span class="dot"></span>${isRunning ? t('running') : t('stopped')}</span>${statusPill(p.status)}</div></td>
+      <td class="row-detail row-opened">${fmtTime(p.lastOpenedAt)}</td>
       <td class="actions">
         ${isRunning
           ? `<button class="op-btn stop" data-act="stop" data-id="${p.id}" ${canDo('stop') ? '' : 'disabled'}>${t('stop')}</button>`
           : `<button class="op-btn open" data-act="open" data-id="${p.id}" ${canDo('open') ? '' : 'disabled'}>${t('open')}</button>`}
-        <button class="icon-btn" data-act="edit" data-id="${p.id}" title="${t('edit')}" ${canDo('edit') ? '' : 'disabled'}>✎</button>
-        <button class="icon-btn" data-act="clone" data-id="${p.id}" title="${t('clone')}" ${canDo('clone') ? '' : 'disabled'}>⧉</button>
-        <button class="icon-btn danger" data-act="delete" data-id="${p.id}" title="${t('delete')}" ${canDo('delete') ? '' : 'disabled'}>🗑</button>
+        <div class="row-tools">
+          ${['edit', 'clone', 'delete'].map((action) => `<button type="button" class="icon-btn${action === 'delete' ? ' danger' : ''}" data-act="${action}" data-id="${p.id}" title="${esc(t(action))}" aria-label="${esc(t(action))}" ${canDo(action) ? '' : 'disabled'}>${rowIcon(action)}</button>`).join('')}
+        </div>
       </td></tr>`;
   }).join('');
   $('#emptyState').hidden = list.length > 0;
@@ -324,7 +358,7 @@ function renderGroups() {
 function renderRecycle() {
   const list = state.deletedProfiles || [];
   $('#recycleList').innerHTML = list.length ? list.map((p) =>
-    `<div class="list-row"><span class="no-chip" style="background:${chipColor(p.number)}">${esc(p.number ?? '')}</span>
+    `<div class="list-row"><span class="no-chip row-number" style="--number-hue:${chipColor(p.number)}">${esc(p.number ?? '')}</span>
      <div><strong>${esc(p.name)}</strong><div class="psub">Deleted ${p.deletedAt ? new Date(p.deletedAt).toLocaleString() : ''}${p.deletedAt ? ' · auto-purge in ' + Math.max(0, 30 - Math.floor((Date.now() - new Date(p.deletedAt)) / 86400000)) + ' days' : ''}</div></div>
      <span class="spacer"></span>
      <button class="btn small" data-recycle-restore="${p.id}" ${canDo('recycleRestore') ? '' : 'disabled'}>${t('restore')}</button>
@@ -366,7 +400,7 @@ function renderSynchronizer() {
     : '<p class="muted">No running profiles.</p>';
   $('#cdpList').innerHTML = runningProfiles.length ? runningProfiles.map((p) => {
     const info = state.runningInfo[p.id] || {};
-    return `<div class="list-row"><span class="no-chip" style="background:${chipColor(p.number)}">${esc(p.number)}</span>
+    return `<div class="list-row"><span class="no-chip row-number" style="--number-hue:${chipColor(p.number)}">${esc(p.number)}</span>
       <div><strong>${esc(p.name)}</strong><div class="psub mono">${esc(info.cdpUrl || '—')}</div></div></div>`;
   }).join('') : '<p class="muted">No running profiles.</p>';
   const sync = state.synchronizer || {};
