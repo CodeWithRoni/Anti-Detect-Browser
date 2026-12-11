@@ -23,6 +23,12 @@
         "dmg"
       ]
     },
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "oneClick": false,
+      "shortcutName": "AntiDetect Browser"
+    },
     "portable": {
       "artifactName": "AntiDetect-Browser-${version}-portable.exe"
     },
@@ -32,6 +38,7 @@
       "icon": "assets/antidetect-browser.ico",
       "target": [
         "portable",
+        "nsis",
         "zip"
       ],
       "signAndEditExecutable": false
@@ -49,7 +56,7 @@
   "scripts": {
     "dist:linux": "electron-builder --linux AppImage --x64",
     "dist:mac": "electron-builder --mac dmg --x64 --arm64",
-    "dist:win": "electron-builder --win portable zip --x64",
+    "dist:win": "electron-builder --win portable nsis zip --x64",
     "integration": "node scripts/integration.js",
     "start": "electron .",
     "test": "node --test test/*.test.js"
