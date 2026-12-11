@@ -1,0 +1,54 @@
+# AntiDetect Browser sync server — isolated systemd service (primary deployment path;
+# the VPS has no Docker). Install as /etc/systemd/system/antidetect.service.
+#
+# Isolation: dedicated unprivileged user, hard memory/CPU caps, binds
+# 127.0.0.1:8787 only (Nginx terminates HTTPS in front of it), read-only
+# filesystem except its own data/backup dirs, no new privileges.
+# See ../README.md "Deployment" for the full step-by-step.
+
+[Unit]
+Description=AntiDetect Browser sync server (team profile sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=antidetect
+Group=antidetect
+WorkingDirectory=/opt/antidetect/server
+EnvironmentFile=/etc/antidetect/antidetect.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=DATA_DIR=/var/lib/antidetect/data
+Environment=ANTIDETECT_TRUST_PROXY=1
+# Node 24 must be on PATH (or use an absolute path, e.g. /usr/local/bin/node).
+ExecStart=/usr/bin/env node src/server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+
+# Resource caps so AntiDetect Browser can never starve the other VPS services.
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=128
+LimitNOFILE=4096
+
+# Sandboxing.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+ReadWritePaths=/var/lib/antidetect /var/backups/antidetect
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

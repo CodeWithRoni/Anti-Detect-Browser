@@ -1,7 +1,7 @@
 {
-  "author": "Swap Tech",
+  "author": "CodeWithRoni",
   "build": {
-    "appId": "com.swaptech.mirexa",
+    "appId": "com.codewithroni.antidetectbrowser",
     "files": [
       "src/**/*",
       "renderer/**/*",
@@ -16,11 +16,11 @@
       ]
     },
     "portable": {
-      "artifactName": "Mirexa-${version}-portable.exe"
+      "artifactName": "AntiDetect-Browser-${version}-portable.exe"
     },
-    "productName": "Mirexa",
+    "productName": "AntiDetect Browser",
     "win": {
-      "artifactName": "Mirexa-${version}-windows-x64.${ext}",
+      "artifactName": "AntiDetect-Browser-${version}-windows-x64.${ext}",
       "icon": "assets/icon.png",
       "target": [
         "portable",
@@ -29,14 +29,14 @@
       "signAndEditExecutable": false
     }
   },
-  "description": "Mirexa \u2014 Anti Detect Browser with unlimited isolated profiles",
+  "description": "AntiDetect Browser with unlimited isolated profiles",
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },
   "license": "UNLICENSED",
   "main": "src/main.js",
-  "name": "mirexa",
+  "name": "antidetect-browser",
   "private": true,
   "scripts": {
     "dist:linux": "electron-builder --linux AppImage --x64",

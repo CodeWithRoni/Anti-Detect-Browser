@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Mirexa logo generator.
+"""RETIRED — DO NOT RUN to regenerate brand assets.
+This script generated the OLD brand's "M" logo. The AntiDetect Browser
+logo/icon are now the supplied PNGs in brand/ (antidetect-browser-logo.png
+and antidetect-browser-icon-*.png). Kept for reference only; the colour
+constants below were re-mapped to the new palette.
+"""
+"""AntiDetect Browser logo generator.
 
 Concept: a teal->violet gradient squircle (the browser/product tile) holding
 a bold geometric white "M" monogram. An orbit ring tilted behind the M with
@@ -16,11 +22,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SS = 4  # supersampling factor
-TEAL = (0, 184, 169)      # #00B8A9
-MID = (0, 168, 192)       # #00A8C0 cyan-teal
-MID2 = (91, 108, 240)     # #5B6CF0
-VIOLET = (124, 77, 255)   # #7C4DFF
-INK = (22, 33, 58)        # wordmark
+TEAL = (14, 218, 198)      # #1075E9
+MID = (15, 166, 218)       # #0FA6DA cyan-teal
+MID2 = (16, 117, 233)     # #0EDAC6
+VIOLET = (14, 218, 198)   # #0EDAC6
+INK = (7, 13, 39)        # wordmark
 MUTED = (107, 122, 144)
 
 # --- geometry (512 space) -------------------------------------------------
@@ -51,16 +57,16 @@ def icon_group():
                   f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * 0.45:.1f}" '
                   f'fill="rgb{core}"/>')
     return f'''<defs>
-    <linearGradient id="mirexa-g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00B8A9"/>
-      <stop offset="0.38" stop-color="#00A8C0"/>
-      <stop offset="0.72" stop-color="#5B6CF0"/>
-      <stop offset="1" stop-color="#7C4DFF"/>
+    <linearGradient id="antidetect-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1075E9"/>
+      <stop offset="0.38" stop-color="#0FA6DA"/>
+      <stop offset="0.72" stop-color="#0EDAC6"/>
+      <stop offset="1" stop-color="#0EDAC6"/>
     </linearGradient>
-    <clipPath id="mirexa-tile"><rect x="{TILE[0]}" y="{TILE[1]}" width="480" height="480" rx="{TILE_R}"/></clipPath>
+    <clipPath id="antidetect-tile"><rect x="{TILE[0]}" y="{TILE[1]}" width="480" height="480" rx="{TILE_R}"/></clipPath>
   </defs>
-  <rect x="{TILE[0]}" y="{TILE[1]}" width="480" height="480" rx="{TILE_R}" fill="url(#mirexa-g)"/>
-  <g clip-path="url(#mirexa-tile)">
+  <rect x="{TILE[0]}" y="{TILE[1]}" width="480" height="480" rx="{TILE_R}" fill="url(#antidetect-g)"/>
+  <g clip-path="url(#antidetect-tile)">
     <ellipse cx="150" cy="70" rx="300" ry="170" fill="#ffffff" opacity="0.14"/>
     <ellipse cx="{ORBIT['cx']}" cy="{ORBIT['cy']}" rx="{ORBIT['rx']}" ry="{ORBIT['ry']}"
       fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="{ORBIT['width']}"
@@ -73,19 +79,19 @@ def icon_group():
 def write_svgs():
     icon = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
             f'width="512" height="512">\n  {icon_group()}\n</svg>\n')
-    with open(os.path.join(HERE, 'mirexa-logo.svg'), 'w') as f:
+    with open(os.path.join(HERE, 'antidetect-logo.svg'), 'w') as f:
         f.write(icon)
     full = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 360" width="1240" height="360">
   <g transform="translate(20 20) scale(0.625)">
   {icon_group()}
   </g>
   <text x="392" y="196" font-family="Inter, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
-        font-size="152" font-weight="700" letter-spacing="-2" fill="#16213A">Mirexa</text>
+        font-size="152" font-weight="700" letter-spacing="-2" fill="#16213A">AntiDetect Browser</text>
   <text x="398" y="272" font-family="Inter, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
         font-size="41" font-weight="600" letter-spacing="11" fill="#6B7A90">ANTI DETECT BROWSER</text>
 </svg>
 '''
-    with open(os.path.join(HERE, 'mirexa-logo-full.svg'), 'w') as f:
+    with open(os.path.join(HERE, 'antidetect-logo-full.svg'), 'w') as f:
         f.write(full)
 
 
@@ -160,7 +166,7 @@ def lockup(master, height=320, dark=False):
     img.alpha_composite(icon, (0, 0))
     d = ImageDraw.Draw(img)
     x = int(height * 1.16)
-    d.text((x, height * 0.16), 'Mirexa', font=font(int(height * 0.42)),
+    d.text((x, height * 0.16), 'AntiDetect Browser', font=font(int(height * 0.42)),
            fill=(255, 255, 255) if dark else INK)
     # letter-spaced subtitle
     sub = 'ANTI DETECT BROWSER'
@@ -197,7 +203,7 @@ def preview(master):
     # full lockup on white
     lk = lockup(master, 260)
     img.paste(lk, (70, 980), lk)
-    img.save(os.path.join(HERE, 'logo-preview.png'))
+    img.save(os.path.join(HERE, 'antidetect-browser-logo-preview.png'))
 
 
 def main():
@@ -205,7 +211,7 @@ def main():
     master = render_icon(1024)
     for sz in (16, 32, 48, 64, 128, 256, 512, 1024):
         master.resize((sz, sz), Image.LANCZOS).save(
-            os.path.join(HERE, f'mirexa-logo-{sz}.png'))
+            os.path.join(HERE, f'antidetect-logo-{sz}.png'))
     master.resize((256, 256), Image.LANCZOS).save(
         os.path.join(HERE, 'favicon.ico'),
         sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])

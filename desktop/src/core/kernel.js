@@ -22,7 +22,7 @@ function detectDevKernel(appRoot) {
 }
 function download(url, dest, onProgress = () => {}, redirects = 0) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'Mirexa/2.1' } }, (res) => {
+    https.get(url, { headers: { 'User-Agent': 'AntiDetect-Browser/2.1' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
         res.resume();
         if (redirects > 5) return reject(new Error('Too many redirects downloading kernel'));
@@ -120,7 +120,7 @@ async function downloadWindowsKernel(userDataDir, onProgress = () => {}) {
 /** Check GitHub releases for a newer fingerprint-chromium tag. */
 async function checkKernelUpdate(currentTag = KERNEL_TAGS[0], { fetchImpl = globalThis.fetch } = {}) {
   const res = await fetchImpl('https://api.github.com/repos/adryfish/fingerprint-chromium/releases?per_page=10', {
-    headers: { 'User-Agent': 'Mirexa/2.1', Accept: 'application/vnd.github+json' },
+    headers: { 'User-Agent': 'AntiDetect-Browser/2.1', Accept: 'application/vnd.github+json' },
   });
   if (!res.ok) throw new Error(`GitHub releases check failed: HTTP ${res.status}`);
   const releases = await res.json();

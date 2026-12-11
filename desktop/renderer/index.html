@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mirexa — Anti Detect Browser</title>
+<title>AntiDetect Browser</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
   <aside id="sidebar">
     <div class="brand">
-      <img src="icon-64.png" alt="Mirexa logo">
-      <div><div class="brand-name">Mirexa</div><div class="brand-sub" data-i18n="subtitle">Anti Detect Browser</div></div>
+      <img src="icon-64.png" alt="AntiDetect Browser logo">
+      <div><div class="brand-name">AntiDetect Browser</div><div class="brand-sub" data-i18n="subtitle">Anti Detect Browser</div></div>
     </div>
     <nav id="nav">
       <div class="nav-section" data-i18n="browserProfile">Browser Profile</div>
@@ -32,7 +32,7 @@
     <div class="side-foot">
       <div id="syncStatus" class="sync-status">Local mode</div>
       <div class="kernel-line" id="kernelLine">Kernel: —</div>
-      <div class="kernel-line" id="versionLine">Mirexa v2.0.0</div>
+      <div class="kernel-line" id="versionLine">AntiDetect Browser v2.0.0</div>
     </div>
   </aside>
 
@@ -65,7 +65,7 @@
       <div class="summary-strip card">
         <div class="sum"><span class="sum-ic teal">▦</span><div><strong id="statTotal">0</strong><span data-i18n="totalProfiles">Total Profiles</span></div></div>
         <div class="sum"><span class="sum-ic green">●</span><div><strong id="statRunning">0</strong><span data-i18n="runningNow">Running Now</span></div></div>
-        <div class="sum"><span class="sum-ic violet">◫</span><div><strong id="statGroups">0</strong><span data-i18n="groups">Groups</span></div></div>
+        <div class="sum"><span class="sum-ic cyan">◫</span><div><strong id="statGroups">0</strong><span data-i18n="groups">Groups</span></div></div>
         <div class="sum"><span class="sum-ic blue">⇄</span><div><strong id="statProxy">0</strong><span data-i18n="withProxy">With Proxy</span></div></div>
         <span class="spacer"></span>
         <span class="unlimited-note" data-i18n="unlimited">∞ Unlimited profiles · no daily limits</span>
@@ -175,7 +175,7 @@
       <div class="grid2">
         <div class="card pad"><h2 data-i18n="teamSync">Team / Sync</h2>
           <p class="muted">Local mode works without login. Anyone can register and becomes their own team leader; a leader adds members and grants each member specific permissions. Members see all of the leader's profiles but can only do what they were granted.</p>
-          <input id="serverUrl" type="hidden" value="https://mirexa.swaptechbd.com">
+          <input id="serverUrl" type="hidden" value="">
           <div id="loginForm">
             <div class="tabs"><button class="tab active" id="tabLogin" data-i18n="login">Log In</button><button class="tab" id="tabRegister" data-i18n="register">Register</button></div>
             <label><span data-i18n="username">Username</span><input id="loginUser" autocomplete="username"></label>
@@ -228,7 +228,7 @@
             <button class="btn" id="btnKernelDetect">Auto-detect Dev Kernel</button>
           </div>
           <div id="kernelProgress" class="result-line"></div>
-          <input id="settingsServerUrl" type="hidden" value="https://mirexa.swaptechbd.com">
+          <input id="settingsServerUrl" type="hidden" value="">
           <label><span data-i18n="language">Language</span>
             <select id="settingsLang"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
           <label class="check-row"><input type="checkbox" id="checkProxyOnOpen" checked> Check proxy before opening profile (recommended — blocks opening on a dead proxy)</label>
@@ -260,7 +260,7 @@
 <div id="modalBackdrop" hidden>
   <div class="modal wizard-modal" id="profileModal">
     <div class="modal-head wizard-head">
-      <div><h2 id="profileModalTitle">Create Profile</h2><div class="wizard-sub">Mirexa · Anti Detect Browser</div></div>
+      <div><h2 id="profileModalTitle">Create Profile</h2><div class="wizard-sub">AntiDetect Browser</div></div>
       <button class="icon-btn" data-close aria-label="Close">✕</button>
     </div>
     <div class="wizard-body">
@@ -366,7 +366,7 @@
           <h3 class="wz-h">Proxy Configuration</h3>
           <label class="check-row wz-toggle"><input type="checkbox" id="prefCheckProxyOnOpen" checked>
             <span><strong>IP Detection</strong> — check proxy before opening this profile
-            <small>Recommended for residential/dynamic proxies. If the check fails, opening is blocked and you choose what to do — Mirexa never opens direct silently.</small></span></label>
+            <small>Recommended for residential/dynamic proxies. If the check fails, opening is blocked and you choose what to do — AntiDetect Browser never opens direct silently.</small></span></label>
 
           <div class="radio-row wrap" id="proxyKindRow" role="radiogroup" aria-label="Proxy type">
             <span class="rr-label">Proxy Type</span>
@@ -616,7 +616,7 @@
   <div class="modal blocked-modal" role="alertdialog" aria-labelledby="blockedTitle">
     <div class="blocked-ic">⚠</div>
     <h2 id="blockedTitle">Proxy check failed — profile not opened</h2>
-    <p class="muted" id="blockedInfo">The proxy for this profile did not respond, so Mirexa stopped the launch instead of exposing your real IP.</p>
+    <p class="muted" id="blockedInfo">The proxy for this profile did not respond, so AntiDetect Browser stopped the launch instead of exposing your real IP.</p>
     <div class="blocked-msg" id="blockedMsg"></div>
     <p class="muted">Fix the proxy and try again, or open direct anyway — the site will then see your real IP address.</p>
     <div class="modal-foot">
@@ -627,7 +627,7 @@
 </div>
 <div id="authGate" hidden>
   <div class="auth-card">
-    <div class="auth-brand"><img src="icon-64.png" alt="Mirexa"><div><div class="brand-name">Mirexa</div><div class="brand-sub">Anti Detect Browser</div></div></div>
+    <div class="auth-brand"><img src="icon-64.png" alt="AntiDetect Browser"><div><div class="brand-name">AntiDetect Browser</div><div class="brand-sub">Anti Detect Browser</div></div></div>
     <div class="tabs"><button class="tab active" id="gateTabLogin">Log In</button><button class="tab" id="gateTabRegister">Register</button></div>
     <div id="gateStepForm">
       <label>Username<input id="gateUser" autocomplete="username" placeholder="username"></label>

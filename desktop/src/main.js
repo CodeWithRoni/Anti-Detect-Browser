@@ -31,7 +31,7 @@ const syncSessions = new Map();
 const cdpSessions = new Map(); // profileId -> persistent browser CDP client
 
 function dataDir() {
-  return process.env.MIREXA_DATA_DIR || path.join(app.getPath('userData'), 'data');
+  return process.env.ANTIDETECT_DATA_DIR || path.join(app.getPath('userData'), 'data');
 }
 function syncClient() {
   const s = store.getSettings();
@@ -243,10 +243,10 @@ function writeInfoPage(profile, launchObj) {
   const dir = path.join(dataDir(), 'info');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${profile.id}.html`);
-  fs.writeFileSync(file, `<!doctype html><meta charset="utf-8"><title>Mirexa #${esc(profile.number)} ${esc(profile.name)}</title>
-<body style="font-family:Segoe UI,Arial,sans-serif;background:#f4f6fa;color:#17203a;display:flex;align-items:center;justify-content:center;min-height:96vh;margin:0">
+  fs.writeFileSync(file, `<!doctype html><meta charset="utf-8"><title>AntiDetect Browser #${esc(profile.number)} ${esc(profile.name)}</title>
+<body style="font-family:Segoe UI,Arial,sans-serif;background:#f4f6fa;color:#070D27;display:flex;align-items:center;justify-content:center;min-height:96vh;margin:0">
 <div style="background:#fff;border:1px solid #e3e8f2;border-radius:18px;padding:36px 44px;max-width:560px;width:90%;box-shadow:0 12px 40px rgba(20,30,60,.08)">
-<div style="font-size:26px;font-weight:800">Mirexa <span style="color:#6b7a99;font-size:13px;letter-spacing:2px">ANTI DETECT BROWSER</span></div>
+<div style="font-size:26px;font-weight:800">AntiDetect Browser</div>
 <h1 style="margin:18px 0 4px">#${esc(profile.number)} ${esc(profile.name)}</h1>
 <p style="color:#6b7a99;margin:0 0 20px">${esc(profile.group || 'No group')}${profile.proxy ? ' · proxy connected' : ' · direct connection'}</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px">
@@ -256,7 +256,7 @@ function writeInfoPage(profile, launchObj) {
 <tr><td style="padding:7px 0;color:#6b7a99">Fingerprint seed</td><td>#${esc(fp.seed)}</td></tr>
 ${fp.deviceName ? `<tr><td style="padding:7px 0;color:#6b7a99">Device name</td><td>${esc(fp.deviceName)}</td></tr>` : ''}
 </table>
-<p style="color:#6b7a99;font-size:13px;margin-top:20px">This is your Mirexa profile start page. Open any site in a new tab — traffic goes through this profile's proxy and fingerprint.</p>
+<p style="color:#6b7a99;font-size:13px;margin-top:20px">This is your AntiDetect Browser profile start page. Open any site in a new tab — traffic goes through this profile's proxy and fingerprint.</p>
 </div></body>`);
   return file;
 }
@@ -332,11 +332,11 @@ async function launchProfile(profileId, opts = {}) {
     const resolved = resolveConsistency(launchProfileObj.fingerprint || {});
     if (resolved.changes.length) {
       launchProfileObj = { ...launchProfileObj, fingerprint: resolved.fingerprint };
-      console.warn(`[mirexa] fingerprint consistency fixes for ${profile.name}:`, JSON.stringify(resolved.changes));
+      console.warn(`[antidetect] fingerprint consistency fixes for ${profile.name}:`, JSON.stringify(resolved.changes));
     }
     const fpWarnings = checkFingerprintConsistency(launchProfileObj.fingerprint || {});
     if (fpWarnings.length) {
-      console.warn(`[mirexa] fingerprint consistency warnings for ${profile.name}:`, JSON.stringify(fpWarnings));
+      console.warn(`[antidetect] fingerprint consistency warnings for ${profile.name}:`, JSON.stringify(fpWarnings));
       broadcast('notice', { type: 'warning', message: `Fingerprint warnings for ${profile.name}: ${fpWarnings.map((w) => w.message).join('; ')}` });
     }
   }
@@ -392,7 +392,7 @@ async function launchProfile(profileId, opts = {}) {
         }
         pc.close();
       } catch (e) {
-        broadcast('notice', { type: 'error', message: `Profile window did not come up (kernel problem?): ${e.message}. See mirexa-kernel.log in the profile folder.` });
+        broadcast('notice', { type: 'error', message: `Profile window did not come up (kernel problem?): ${e.message}. See antidetect-kernel.log in the profile folder.` });
       }
     })().finally(() => { delete profile._exitInfo; });
   } catch (e) {
@@ -812,15 +812,15 @@ function createWindow() {
   });
   win.setMenuBarVisibility(false);
   const query = {};
-  if (process.env.MIREXA_DEMO) query.demo = '1';
-  if (process.env.MIREXA_SCREENSHOT_VIEW) query.view = process.env.MIREXA_SCREENSHOT_VIEW;
-  if (process.env.MIREXA_SCREENSHOT_LANG) query.lang = process.env.MIREXA_SCREENSHOT_LANG;
+  if (process.env.ANTIDETECT_DEMO) query.demo = '1';
+  if (process.env.ANTIDETECT_SCREENSHOT_VIEW) query.view = process.env.ANTIDETECT_SCREENSHOT_VIEW;
+  if (process.env.ANTIDETECT_SCREENSHOT_LANG) query.lang = process.env.ANTIDETECT_SCREENSHOT_LANG;
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'), { query });
-  if (process.env.MIREXA_SCREENSHOT) {
+  if (process.env.ANTIDETECT_SCREENSHOT) {
     win.webContents.once('did-finish-load', async () => {
       await new Promise((r) => setTimeout(r, 2200));
       const image = await win.webContents.capturePage();
-      fs.writeFileSync(process.env.MIREXA_SCREENSHOT, image.toPNG());
+      fs.writeFileSync(process.env.ANTIDETECT_SCREENSHOT, image.toPNG());
       app.quit();
     });
   }

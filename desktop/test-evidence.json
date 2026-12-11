@@ -1,13 +1,13 @@
 {
   "ranAt": "2026-12-10T15:49:53.589Z",
-  "kernelPath": "/home/hatch/workspace/mirexa/kernel/ungoogled-chromium-150.0.7871.186-1-x86_64_linux/chrome",
-  "probe": "/home/hatch/workspace/mirexa/kernel/probe.html",
-  "dataDir": "/tmp/mirexa-integration-d67NfN",
+  "kernelPath": "/home/hatch/workspace/antidetect/kernel/ungoogled-chromium-150.0.7871.186-1-x86_64_linux/chrome",
+  "probe": "/home/hatch/workspace/antidetect/kernel/probe.html",
+  "dataDir": "/tmp/antidetect-integration-d67NfN",
   "profiles": [
     {
       "seed": 111111,
       "profileId": "3bde2065-9405-4890-a20b-b94353d7c5b5",
-      "userDataDir": "/tmp/mirexa-integration-d67NfN/profiles/3bde2065-9405-4890-a20b-b94353d7c5b5",
+      "userDataDir": "/tmp/antidetect-integration-d67NfN/profiles/3bde2065-9405-4890-a20b-b94353d7c5b5",
       "dirExistedBeforeLaunch": false,
       "dirExistsAfterLaunch": true,
       "dirEntries": [
@@ -63,7 +63,7 @@
     {
       "seed": 987654,
       "profileId": "bf7eac6b-217b-44a0-8d6c-7b122b890612",
-      "userDataDir": "/tmp/mirexa-integration-d67NfN/profiles/bf7eac6b-217b-44a0-8d6c-7b122b890612",
+      "userDataDir": "/tmp/antidetect-integration-d67NfN/profiles/bf7eac6b-217b-44a0-8d6c-7b122b890612",
       "dirExistedBeforeLaunch": false,
       "dirExistsAfterLaunch": true,
       "dirEntries": [

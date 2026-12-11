@@ -1,7 +1,7 @@
 'use strict';
 const { DEFAULT_SERVER_URL } = require('./store');
 
-/** Client for the Mirexa sync server API contract. */
+/** Client for the AntiDetect Browser sync server API contract. */
 class SyncClient {
   constructor({ serverUrl = DEFAULT_SERVER_URL, token = '', fetchImpl = globalThis.fetch } = {}) {
     this.serverUrl = String(serverUrl || DEFAULT_SERVER_URL).replace(/\/+$/, '');
@@ -9,6 +9,7 @@ class SyncClient {
     this.fetch = fetchImpl;
   }
   async request(method, pathName, body) {
+    if (!this.serverUrl) throw new Error('No sync server configured (local mode) - set a server URL in Settings to enable sync');
     let res;
     try {
       res = await this.fetch(this.serverUrl + pathName, {

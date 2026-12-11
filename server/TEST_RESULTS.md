@@ -1,10 +1,10 @@
-# Mirexa sync server — test results
+# AntiDetect Browser sync server — test results
 
 Run: 2026-12-10T17:32:04Z · Node v24.22.1 · `npm test` (node --test) · v2.0.0
 
 ```
 
-> mirexa-sync-server@2.0.0 test
+> antidetect-sync-server@2.0.0 test
 > node --test "test/*.test.js"
 
 ✔ health is public and ok (89.576464ms)
@@ -46,4 +46,4 @@ Run: 2026-12-10T17:32:04Z · Node v24.22.1 · `npm test` (node --test) · v2.0.0
 
 12 v1 tests (test/server.test.js, unchanged) + 15 v2 tests (test/v2.test.js): register→leader, member sees all profiles + proxy masking, 403 without grant / success with grant (create/edit/delete/blob/lock/clone/bulk/transfer/proxy/extension/team), proxy+fingerprint sub-gates, permission change takes effect, recycle-bin restore/permanent, transfer round-trips with/without proxy + single-use + expiry, proxy library + extensions CRUD, team conflicts (already_in_team/has_own_team), operation-log scoping, team.manage delegation limits, leave/re-add, v1-database in-place migration, login/register rate limits, encrypted-at-rest disk scan (blob marker + proxy password).
 
-Also smoke-tested: production start (NODE_ENV=production + encryption key) serving /api/health and /api/auth/register on 127.0.0.1, and scripts/backup.sh with systemd-style DATA_DIR/MIREXA_BACKUP_DIR (tarball contains mirexa.db + blobs/). Docker not available in this build environment; docker-compose.yml kept as alternative, systemd is the primary deployment path (deploy/mirexa.service).
+Also smoke-tested: production start (NODE_ENV=production + encryption key) serving /api/health and /api/auth/register on 127.0.0.1, and scripts/backup.sh with systemd-style DATA_DIR/ANTIDETECT_BACKUP_DIR (tarball contains antidetect.db + blobs/). Docker not available in this build environment; docker-compose.yml kept as alternative, systemd is the primary deployment path (deploy/antidetect.service).

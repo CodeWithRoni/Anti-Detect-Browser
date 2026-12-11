@@ -10,7 +10,7 @@ const os = require('os');
 const path = require('path');
 const { Store, makeProfile, defaultFingerprint } = require('../src/core/store');
 
-const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-union-'));
+const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-union-'));
 
 test('union fingerprint defaults exist', () => {
   const fp = defaultFingerprint();

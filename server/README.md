@@ -1,6 +1,6 @@
-# Mirexa Sync Server
+# AntiDetect Browser Sync Server
 
-**Mirexa — Anti Detect Browser.** Team profile sync server for Mirexa
+**AntiDetect Browser.** Team profile sync server for AntiDetect Browser
 (ixBrowser-style antidetect browser). Desktop/Android apps register, log
 in, sync profile metadata + an encrypted "essential data" blob per
 profile, and take a lock while a profile is open so two people never run
@@ -8,12 +8,11 @@ the same profile at once.
 
 - **Stack:** Node 24 built-ins only — `node:http`, `node:sqlite`,
   `node:crypto`. Zero npm dependencies, no external services.
-- **Storage:** one SQLite file (`data/mirexa.db`, WAL) + one encrypted
+- **Storage:** one SQLite file (`data/antidetect.db`, WAL) + one encrypted
   file per profile blob (`data/blobs/<profileId>.enc`).
 - **Profiles are unlimited** — no count caps anywhere. The only size
-  limit is per-blob (default 50 MB decoded, `MIREXA_MAX_BLOB_BYTES`).
-- **Default public URL:** `https://mirexa.swaptechbd.com` (docs only —
-  nothing in this folder deploys itself; see Deployment at the bottom).
+  limit is per-blob (default 50 MB decoded, `ANTIDETECT_MAX_BLOB_BYTES`).
+- **Default:** local storage (no server). The server in this folder is retained but disabled by default; if you re-enable it, its public URL would be `https://antidetect.example.com` (TODO: replace with your own domain — docs only, nothing in this folder deploys itself; see Deployment at the bottom).
 - **v1 databases migrate in place** on first start (new columns/tables
   are added; existing users/profiles keep working).
 
@@ -96,7 +95,7 @@ Notes:
 
 `POST /lock` succeeds if the profile is free, already locked by you, or
 the previous lock expired; otherwise `409 {lockedBy, since}`. Locks
-auto-expire after 3 minutes without a heartbeat (`MIREXA_LOCK_TTL_MS`);
+auto-expire after 3 minutes without a heartbeat (`ANTIDETECT_LOCK_TTL_MS`);
 apps should heartbeat about every 60 s while a profile is open and
 `/unlock` on close. The holder can always unlock (even if
 `profile.open` was revoked mid-session); the team leader / server admin
@@ -134,7 +133,7 @@ the source profile do not change what a code delivers.
 ### Encryption at rest
 
 Blobs are stored as `MXB1 | IV(12) | authTag(16) | ciphertext` using
-AES-256-GCM with `MIREXA_ENCRYPTION_KEY`; stored bytes never contain
+AES-256-GCM with `ANTIDETECT_ENCRYPTION_KEY`; stored bytes never contain
 the plaintext (verified by test). Proxy passwords inside profile
 metadata and proxy-library usernames/passwords are encrypted with the
 same key (`enc:v1:<base64>`) and decrypted only for `proxy.view`
@@ -220,18 +219,18 @@ See `.env.example` for the annotated list. The important ones:
 
 | Variable | Required | Notes |
 |---|---|---|
-| `MIREXA_ENCRYPTION_KEY` | **Yes in production** | 32 bytes base64 or 64 hex chars. Server refuses to start in production without it; locally it falls back to an ephemeral key with a loud warning (blobs unreadable after restart). |
-| `MIREXA_ADMIN_USERNAME` / `MIREXA_ADMIN_PASSWORD` | No | Optional server-admin bootstrap, first run on empty DB only. Registration works without it. |
-| `MIREXA_TOKEN_SECRET` | No | HMAC secret for tokens. If unset, derived from the encryption key. |
-| `MIREXA_TOKEN_TTL_HOURS` | No | Default `168` (7 days). |
-| `MIREXA_LOCK_TTL_MS` | No | Default `180000` (3 min). |
-| `MIREXA_LOGIN_MAX_ATTEMPTS` / `MIREXA_LOGIN_WINDOW_MS` | No | Defaults `10` / `900000` (15 min), per IP+identifier on failures. |
-| `MIREXA_REGISTER_MAX_ATTEMPTS` / `MIREXA_REGISTER_WINDOW_MS` | No | Defaults `60` / `3600000` (1 hour), per IP. |
-| `MIREXA_TRANSFER_TTL_MS` | No | Default `604800000` (7 days). |
-| `MIREXA_MAX_BLOB_BYTES` | No | Default `52428800` (50 MB decoded). |
-| `MIREXA_MAX_BODY_BYTES` | No | Default `2097152` (2 MB) for non-blob JSON. |
-| `MIREXA_CORS_ORIGINS` | No | Comma-separated browser origins. Unset = no CORS (right for the desktop app). |
-| `MIREXA_TRUST_PROXY` | systemd/Docker set `1` | Trust `X-Forwarded-For` for rate limiting. Only behind your own Nginx. |
+| `ANTIDETECT_ENCRYPTION_KEY` | **Yes in production** | 32 bytes base64 or 64 hex chars. Server refuses to start in production without it; locally it falls back to an ephemeral key with a loud warning (blobs unreadable after restart). |
+| `ANTIDETECT_ADMIN_USERNAME` / `ANTIDETECT_ADMIN_PASSWORD` | No | Optional server-admin bootstrap, first run on empty DB only. Registration works without it. |
+| `ANTIDETECT_TOKEN_SECRET` | No | HMAC secret for tokens. If unset, derived from the encryption key. |
+| `ANTIDETECT_TOKEN_TTL_HOURS` | No | Default `168` (7 days). |
+| `ANTIDETECT_LOCK_TTL_MS` | No | Default `180000` (3 min). |
+| `ANTIDETECT_LOGIN_MAX_ATTEMPTS` / `ANTIDETECT_LOGIN_WINDOW_MS` | No | Defaults `10` / `900000` (15 min), per IP+identifier on failures. |
+| `ANTIDETECT_REGISTER_MAX_ATTEMPTS` / `ANTIDETECT_REGISTER_WINDOW_MS` | No | Defaults `60` / `3600000` (1 hour), per IP. |
+| `ANTIDETECT_TRANSFER_TTL_MS` | No | Default `604800000` (7 days). |
+| `ANTIDETECT_MAX_BLOB_BYTES` | No | Default `52428800` (50 MB decoded). |
+| `ANTIDETECT_MAX_BODY_BYTES` | No | Default `2097152` (2 MB) for non-blob JSON. |
+| `ANTIDETECT_CORS_ORIGINS` | No | Comma-separated browser origins. Unset = no CORS (right for the desktop app). |
+| `ANTIDETECT_TRUST_PROXY` | systemd/Docker set `1` | Trust `X-Forwarded-For` for rate limiting. Only behind your own Nginx. |
 | `PORT` / `HOST` / `DATA_DIR` | Local runs | Defaults `8787` / `127.0.0.1` / `./data`. |
 
 Generate secrets:
@@ -245,7 +244,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"     # t
 
 ```sh
 cd server
-cp .env.example .env   # fill in MIREXA_ENCRYPTION_KEY
+cp .env.example .env   # fill in ANTIDETECT_ENCRYPTION_KEY
 # Node does not auto-load .env; export it or pass values inline:
 set -a; . ./.env; set +a
 npm start              # http://127.0.0.1:8787
@@ -274,15 +273,15 @@ blob plaintext and proxy passwords are never on disk.
 
 ## Deployment (VPS, when approved — not done yet)
 
-Target: `https://mirexa.swaptechbd.com` on the existing VPS. **The VPS
+Target (only if you re-enable the server; local storage is the default for now): `https://antidetect.example.com` on the existing VPS. **The VPS
 has no Docker**, so the primary path is an **isolated systemd service**:
-dedicated `mirexa` user, `MemoryMax=512M`, `CPUQuota=50%`, binds
+dedicated `antidetect` user, `MemoryMax=512M`, `CPUQuota=50%`, binds
 **127.0.0.1:8787 only**, sandboxed filesystem, Nginx HTTPS vhost in
 front. Nothing else on the VPS is modified except one new Nginx vhost
-and the DNS record. Ready-made files: `deploy/mirexa.service`,
-`deploy/nginx-mirexa.swaptechbd.com.conf`.
+and the DNS record. Ready-made files: `deploy/antidetect.service`,
+`deploy/nginx-antidetect.conf`.
 
-1. **DNS (Cloudflare):** add an `A` record `mirexa` → the VPS IP with
+1. **DNS (Cloudflare):** add an `A` record `antidetect` → the VPS IP with
    proxy status **DNS only (grey cloud)**, so Let's Encrypt issuance
    and the real client IP work directly. (No DNS change has been made
    yet; do this only when deployment is approved.)
@@ -291,81 +290,81 @@ and the DNS record. Ready-made files: `deploy/mirexa.service`,
    dependencies).
 3. **User + directories:**
    ```sh
-   sudo useradd --system --home /var/lib/mirexa --shell /usr/sbin/nologin mirexa
-   sudo mkdir -p /opt/mirexa /var/lib/mirexa/data /var/backups/mirexa /etc/mirexa
-   # copy this server/ folder to /opt/mirexa/server (git clone or rsync)
-   sudo chown -R mirexa:mirexa /var/lib/mirexa /var/backups/mirexa
-   sudo chown -R root:mirexa /opt/mirexa/server   # code read-only for the service user
+   sudo useradd --system --home /var/lib/antidetect --shell /usr/sbin/nologin antidetect
+   sudo mkdir -p /opt/antidetect /var/lib/antidetect/data /var/backups/antidetect /etc/antidetect
+   # copy this server/ folder to /opt/antidetect/server (git clone or rsync)
+   sudo chown -R antidetect:antidetect /var/lib/antidetect /var/backups/antidetect
+   sudo chown -R root:antidetect /opt/antidetect/server   # code read-only for the service user
    ```
 4. **Configure secrets:**
    ```sh
-   sudo cp /opt/mirexa/server/.env.example /etc/mirexa/mirexa.env
-   sudoedit /etc/mirexa/mirexa.env   # set MIREXA_ENCRYPTION_KEY (generated,
+   sudo cp /opt/antidetect/server/.env.example /etc/antidetect/antidetect.env
+   sudoedit /etc/antidetect/antidetect.env   # set ANTIDETECT_ENCRYPTION_KEY (generated,
                                     # backed up separately); admin bootstrap optional
-   sudo chmod 600 /etc/mirexa/mirexa.env
-   sudo chown root:mirexa /etc/mirexa/mirexa.env
+   sudo chmod 600 /etc/antidetect/antidetect.env
+   sudo chown root:antidetect /etc/antidetect/antidetect.env
    ```
 5. **Service:**
    ```sh
-   sudo cp /opt/mirexa/server/deploy/mirexa.service /etc/systemd/system/
+   sudo cp /opt/antidetect/server/deploy/antidetect.service /etc/systemd/system/
    sudo systemctl daemon-reload
-   sudo systemctl enable --now mirexa
-   systemctl status mirexa
+   sudo systemctl enable --now antidetect
+   systemctl status antidetect
    curl http://127.0.0.1:8787/api/health    # {"ok":true}
    ```
 6. **Nginx vhost + HTTPS:**
    ```sh
-   sudo cp /opt/mirexa/server/deploy/nginx-mirexa.swaptechbd.com.conf \
-       /etc/nginx/sites-available/mirexa.swaptechbd.com
-   sudo ln -s /etc/nginx/sites-available/mirexa.swaptechbd.com /etc/nginx/sites-enabled/
+   sudo cp /opt/antidetect/server/deploy/nginx-antidetect.conf \
+       /etc/nginx/sites-available/antidetect.example.com
+   sudo ln -s /etc/nginx/sites-available/antidetect.example.com /etc/nginx/sites-enabled/
    sudo nginx -t && sudo systemctl reload nginx
-   sudo certbot --nginx -d mirexa.swaptechbd.com   # or the VPS's existing
+   sudo certbot --nginx -d antidetect.example.com   # or the VPS's existing
                                                    # Hestia/acme.sh tooling
-   curl https://mirexa.swaptechbd.com/api/health   # {"ok":true}
+   curl https://antidetect.example.com/api/health   # {"ok":true}
    ```
    The vhost sets `client_max_body_size 70m` (50 MB blob ≈ 67 MB
    base64 JSON) and forwards `X-Forwarded-For`/`X-Forwarded-Proto`;
-   the unit sets `MIREXA_TRUST_PROXY=1` to match.
-7. **Daily backup cron** (as the `mirexa` user; `sudo crontab -u mirexa -e`):
+   the unit sets `ANTIDETECT_TRUST_PROXY=1` to match.
+7. **Daily backup cron** (as the `antidetect` user; `sudo crontab -u antidetect -e`):
    ```cron
-   15 3 * * * DATA_DIR=/var/lib/mirexa/data MIREXA_BACKUP_DIR=/var/backups/mirexa sh /opt/mirexa/server/scripts/backup.sh >> /var/log/mirexa-backup.log 2>&1
+   15 3 * * * DATA_DIR=/var/lib/antidetect/data ANTIDETECT_BACKUP_DIR=/var/backups/antidetect sh /opt/antidetect/server/scripts/backup.sh >> /var/log/antidetect-backup.log 2>&1
    ```
    Tarballs (consistent SQLite snapshot + encrypted blobs) land in
-   `/var/backups/mirexa/`, newest 14 kept. For an **off-server copy**,
-   set `MIREXA_BACKUP_REMOTE=user@backup-host:/path/` in the cron line
+   `/var/backups/antidetect/`, newest 14 kept. For an **off-server copy**,
+   set `ANTIDETECT_BACKUP_REMOTE=user@backup-host:/path/` in the cron line
    (key-based SSH + rsync; see `scripts/backup.sh`) or add an
    `rclone copy` line. Backups hold encrypted blobs — keep
-   `MIREXA_ENCRYPTION_KEY` backed up separately or restores are useless.
-8. **Update later:** copy new code to `/opt/mirexa/server` (keep a
+   `ANTIDETECT_ENCRYPTION_KEY` backed up separately or restores are useless.
+8. **Update later:** copy new code to `/opt/antidetect/server` (keep a
    `server.prev` copy for rollback), then
-   `sudo systemctl restart mirexa` and check `/api/health`. Data in
-   `/var/lib/mirexa/data` is untouched; schema migrations run in place.
-9. **Rollback:** `sudo systemctl stop mirexa`, restore the previous
-   code copy (`server.prev`), `sudo systemctl start mirexa`. If a
+   `sudo systemctl restart antidetect` and check `/api/health`. Data in
+   `/var/lib/antidetect/data` is untouched; schema migrations run in place.
+9. **Rollback:** `sudo systemctl stop antidetect`, restore the previous
+   code copy (`server.prev`), `sudo systemctl start antidetect`. If a
    migration ever needs undoing, restore the pre-update backup tarball
    (below). **Full removal:** stop+disable the service, remove the
    unit, Nginx vhost (+ reload), cron line and DNS record, and delete
-   `/opt/mirexa`, `/var/lib/mirexa`, `/var/backups/mirexa`,
-   `/etc/mirexa` and the `mirexa` user. No other service is touched.
+   `/opt/antidetect`, `/var/lib/antidetect`, `/var/backups/antidetect`,
+   `/etc/antidetect` and the `antidetect` user. No other service is touched.
 
 ### Restore from backup
 
 ```sh
-sudo systemctl stop mirexa
-sudo -u mirexa sh -c 'rm -rf /var/lib/mirexa/data/* && tar -xzf /var/backups/mirexa/mirexa-backup-YYYYMMDD-HHMMSS.tar.gz -C /var/lib/mirexa/data'
-sudo systemctl start mirexa
+sudo systemctl stop antidetect
+sudo -u antidetect sh -c 'rm -rf /var/lib/antidetect/data/* && tar -xzf /var/backups/antidetect/antidetect-backup-YYYYMMDD-HHMMSS.tar.gz -C /var/lib/antidetect/data'
+sudo systemctl start antidetect
 curl http://127.0.0.1:8787/api/health
 ```
-(Requires the same `MIREXA_ENCRYPTION_KEY` in `/etc/mirexa/mirexa.env`.)
+(Requires the same `ANTIDETECT_ENCRYPTION_KEY` in `/etc/antidetect/antidetect.env`.)
 
 ### Docker alternative
 
 `docker-compose.yml` + `Dockerfile` remain as an alternative for hosts
 that do have Docker: container capped at 512 MB / 0.5 CPU, loopback-only
-`127.0.0.1:8787`, non-root, read-only rootfs, `mirexa-data` volume,
+`127.0.0.1:8787`, non-root, read-only rootfs, `antidetect-data` volume,
 `./backups` bind mount. `cp .env.example .env`, fill in the key,
 `docker compose up -d --build`, then the same Nginx vhost as above.
-Backup: `docker exec mirexa-server sh /app/scripts/backup.sh`.
+Backup: `docker exec antidetect-server sh /app/scripts/backup.sh`.
 
 ## Architecture
 
@@ -373,16 +372,16 @@ Backup: `docker exec mirexa-server sh /app/scripts/backup.sh`.
 Desktop/Android app (each team device)
         │  HTTPS, Authorization: Bearer <token>
         ▼
-Nginx on VPS (mirexa.swaptechbd.com, HTTPS)
+Nginx on VPS (antidetect.example.com, HTTPS)
         │  reverse proxy
         ▼
-127.0.0.1:8787 ── systemd service "mirexa" (MemoryMax 512M, CPUQuota 50%)
+127.0.0.1:8787 ── systemd service "antidetect" (MemoryMax 512M, CPUQuota 50%)
                     ├─ Node 24 server (src/server.js → src/app.js)
-                    ├─ /var/lib/mirexa/data
-                    │    ├─ mirexa.db   (users/teams, profiles, proxies,
+                    ├─ /var/lib/antidetect/data
+                    │    ├─ antidetect.db   (users/teams, profiles, proxies,
                     │    │               extensions, transfers, locks, log)
                     │    └─ blobs/*.enc (AES-256-GCM encrypted)
-                    └─ /var/backups/mirexa (daily tar.gz, keep 14, rsync off-server)
+                    └─ /var/backups/antidetect (daily tar.gz, keep 14, rsync off-server)
 ```
 
 | File | Purpose |
@@ -395,8 +394,8 @@ Nginx on VPS (mirexa.swaptechbd.com, HTTPS)
 | `test/server.test.js` | v1 behaviour end-to-end tests |
 | `test/v2.test.js` | v2 team/permission/transfer/etc. end-to-end tests |
 | `scripts/backup.sh` | Consistent DB snapshot + blobs tar.gz with rotation + optional rsync |
-| `deploy/mirexa.service` | Isolated systemd unit |
-| `deploy/nginx-mirexa.swaptechbd.com.conf` | Nginx vhost example |
+| `deploy/antidetect.service` | Isolated systemd unit |
+| `deploy/nginx-antidetect.conf` | Nginx vhost example |
 
 ## Security notes
 

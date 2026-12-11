@@ -1,4 +1,4 @@
-# Mirexa v2.0.0 — Anti Detect Browser
+# AntiDetect Browser v2.0.0
 
 Team-only ixBrowser-style antidetect browser. All ixBrowser features implemented
 except #24 built-in proxy shop and #45 plans/payment (user-excluded).
@@ -7,10 +7,10 @@ leader adds members; members see all leader profiles but only perform granted
 actions (15 granular permissions, server-enforced 403 + UI gating, desktop+APK).
 
 ## Deliverables (verified to exist)
-- `desktop/dist/Mirexa-2.0.0-portable.exe` (74,416,296 B, unsigned)
-- `desktop/dist/Mirexa-2.0.0-windows-x64.zip` (111,269,703 B)
-- `android/Mirexa-2.0.0.apk` (49,917 B, release-signed, com.swaptech.mirexa)
-- `brand/` logo SVG/PNG set/favicon.ico/logo-preview.png
+- `desktop/dist/AntiDetect-Browser-2.0.0-portable.exe` (74,416,296 B, unsigned)
+- `desktop/dist/AntiDetect-Browser-2.0.0-windows-x64.zip` (111,269,703 B)
+- `android/AntiDetect-Browser-2.0.0.apk` (49,917 B, release-signed, com.codewithroni.antidetectbrowser)
+- `brand/` logo PNG + icon set (16-1024px), `antidetect-browser.ico` / `.icns`, `favicon.ico`
 - Screenshots: screenshot.png, screenshot-team.png, screenshot-sync.png
   (taken minutes before final logo swap; exe/APK contain the new logo)
 
@@ -29,7 +29,7 @@ Puppeteer/Playwright/Selenium; 40 light/dark; 41 EN/BN UI; 42 kernel update
 check/download; 44 port-scan protection toggle.
 Partial (honest): 16 ClientRects/WebGPU/media/voices — kernel flags where
 supported, deviceMemory/media/voices via CDP injection; 43 taskbar indicator
-= window title "Mirexa #N name" + colored favicon (Chromium cannot set
+= window title "AntiDetect Browser #N name" + colored favicon (Chromium cannot set
 per-profile taskbar icon); 44 blocks localhost/*.local name resolution, not
 127.0.0.1 literals; WebRTC "disabled" = non-proxied UDP off + strict policy.
 Excluded: 24 proxy shop, 45 plans/payment.
@@ -43,6 +43,6 @@ Facebook/Gmail fingerprint quality, APK on real phone.
 ## Deployment (next step, not done)
 Server → VPS isolated systemd service (dedicated user, MemoryMax=512M,
 CPUQuota=50%, 127.0.0.1:8787) behind Nginx HTTPS for
-mirexa.swaptechbd.com; Cloudflare DNS-only A record → VPS IP; backup cron +
+antidetect.example.com; Cloudflare DNS-only A record → VPS IP; backup cron +
 off-server rsync. Full steps: server/README.md, server/deploy/.
-Android keystore android/mirexa-release.jks must be backed up privately.
+Android keystore android/antidetect-release.jks must be backed up privately.

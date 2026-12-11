@@ -51,9 +51,9 @@ async function register(name) {
   });
   assert.equal(r.status, 201, `register ${name}: ${JSON.stringify(r.json)}`);
   assert.ok(r.json.codeSent, `register ${name} sends a verification code`);
-  // Email-code flow: verify with the test hook code (MIREXA_TEST_CODE).
+  // Email-code flow: verify with the test hook code (ANTIDETECT_TEST_CODE).
   const v = await req('POST', '/api/auth/verify', {
-    body: { email: `${name}@example.com`, code: process.env.MIREXA_TEST_CODE || '123456' },
+    body: { email: `${name}@example.com`, code: process.env.ANTIDETECT_TEST_CODE || '123456' },
   });
   assert.equal(v.status, 201, `verify ${name}: ${JSON.stringify(v.json)}`);
   users[name] = { token: v.json.token, id: v.json.user.id, username: name };
@@ -101,7 +101,7 @@ function assertNoSecretsOnDisk() {
 }
 
 before(async () => {
-  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-contract-test-'));
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-contract-test-'));
   app = createApp({ dataDir, encryptionKey: ENCRYPTION_KEY });
   const addr = await app.listen(0, '127.0.0.1');
   base = `http://127.0.0.1:${addr.port}`;
@@ -389,7 +389,7 @@ test('H8: transfer includeProxy true carries credentials; seed + number still ch
 });
 
 test('C1: pre-fix plaintext credential rows are re-encrypted on startup', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-legacy-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-legacy-test-'));
   let legacy = createApp({ dataDir: dir, encryptionKey: ENCRYPTION_KEY });
   let addr = await legacy.listen(0, '127.0.0.1');
   const legacyBase = `http://127.0.0.1:${addr.port}`;
@@ -403,7 +403,7 @@ test('C1: pre-fix plaintext credential rows are re-encrypted on startup', async 
   const ver = await fetch(`${legacyBase}/api/auth/verify`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'legacyboss@example.com', code: process.env.MIREXA_TEST_CODE || '123456' }),
+    body: JSON.stringify({ email: 'legacyboss@example.com', code: process.env.ANTIDETECT_TEST_CODE || '123456' }),
   });
   assert.equal(ver.status, 201, 'legacy verify');
   const { token, user } = await ver.json();

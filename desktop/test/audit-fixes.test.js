@@ -11,7 +11,7 @@ const { normalizeCookies, parseCookieText, saveCookies, loadCookies } = require(
 const { createLocalApi } = require('../src/core/localapi');
 const { installFromBuffer } = require('../src/core/extensions');
 
-const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-audit-'));
+const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-audit-'));
 
 /** Build a minimal stored-method ZIP buffer (fixture). */
 function makeZip(files) {
@@ -168,12 +168,12 @@ test('store: duplicate profile id rejected on create and import', () => {
   assert.strictEqual(store.listAllProfiles().length, 1, 'failed import applied nothing');
 });
 
-test('store: corrupt mirexa.json is backed up and store starts empty', () => {
+test('store: corrupt antidetect.json is backed up and store starts empty', () => {
   const dir = tmpDir();
-  fs.writeFileSync(path.join(dir, 'mirexa.json'), '{not json!!');
+  fs.writeFileSync(path.join(dir, 'antidetect.json'), '{not json!!');
   const store = new Store(dir); // must not throw
   assert.deepStrictEqual(store.listProfiles(), []);
-  const backups = fs.readdirSync(dir).filter((f) => /^mirexa\.json\.corrupt-\d+/.test(f));
+  const backups = fs.readdirSync(dir).filter((f) => /^antidetect\.json\.corrupt-\d+/.test(f));
   assert.strictEqual(backups.length, 1);
   assert.strictEqual(fs.readFileSync(path.join(dir, backups[0]), 'utf8'), '{not json!!');
   const p = store.createProfile({ name: 'After' }); // store still usable
@@ -181,7 +181,7 @@ test('store: corrupt mirexa.json is backed up and store starts empty', () => {
   assert.strictEqual(new Store(dir).listProfiles().length, 1);
   // valid JSON but wrong shape is also treated as corrupt
   const dir2 = tmpDir();
-  fs.writeFileSync(path.join(dir2, 'mirexa.json'), '["array"]');
+  fs.writeFileSync(path.join(dir2, 'antidetect.json'), '["array"]');
   assert.deepStrictEqual(new Store(dir2).listProfiles(), []);
   assert.strictEqual(fs.readdirSync(dir2).filter((f) => f.includes('.corrupt-')).length, 1);
 });

@@ -51,7 +51,7 @@ function handleClient(client, upstream, timeoutMs) {
         await forwardHttpRequests(client, upstream, timeoutMs, buf);
       }
     } catch (e) {
-      try { client.end(`HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain\r\n\r\nMirexa relay: ${e.message}\r\n`); } catch {}
+      try { client.end(`HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain\r\n\r\nAntiDetect Browser relay: ${e.message}\r\n`); } catch {}
     }
   };
   client.on('data', onData);

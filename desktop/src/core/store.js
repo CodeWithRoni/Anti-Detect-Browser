@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { randomFingerprint, KERNEL_TAGS } = require('./fingerprint');
 
-const DEFAULT_SERVER_URL = 'https://mirexa.swaptechbd.com';
+const DEFAULT_SERVER_URL = ''; // Local storage is the default for now - no sync server. Set a server URL in Settings to enable sync.
 
 function newId() { return crypto.randomUUID(); }
 function randomSeed() { return crypto.randomInt(1, 0x7fffffff); } // positive 32-bit int
@@ -122,7 +122,7 @@ function makeProfile(input = {}) {
 class Store {
   constructor(dataDir) {
     this.dataDir = dataDir;
-    this.file = path.join(dataDir, 'mirexa.json');
+    this.file = path.join(dataDir, 'antidetect.json');
     this.data = { profiles: [], groups: [], proxies: [], extensions: [], groupExtensions: {}, settings: { kernelPath: '', kernels: {}, serverUrl: DEFAULT_SERVER_URL, token: '', user: null, team: null, language: 'en', localApi: { enabled: false, port: 39217, apiKey: '' } } };
     this.load();
   }

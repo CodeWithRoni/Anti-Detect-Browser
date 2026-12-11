@@ -1,4 +1,4 @@
-# Mirexa Create/Edit Profile — AdsPower ∪ ixBrowser union checklist
+# AntiDetect Browser Create/Edit Profile — AdsPower ∪ ixBrowser union checklist
 
 Sources researched 2026-12-11: AdsPower Help Center "Create a profile"
 (help.adspower.com/docs/creating_browser_profiles), "What is browser
@@ -11,7 +11,7 @@ API fingerprint_config (localapi-doc-en.adspower.com), ixBrowser update logs
 Layout: left vertical tabs **Basic (General/Platform) · Proxy ·
 Fingerprint · Advanced (Preference)**, right live **Overview** panel,
 footer **Cancel / Save & Open / Save**. AdsPower splits General+Platform
-and ixBrowser has 4 tabs; Mirexa merges General+Platform into Basic so the
+and ixBrowser has 4 tabs; AntiDetect Browser merges General+Platform into Basic so the
 tab count matches ixBrowser while keeping every AdsPower field.
 
 Status: ✅ works end-to-end in the wizard · ◐ presented + saved on the
@@ -29,7 +29,7 @@ profile, launch-side wiring is the core agent's (stored field named) ·
 | 5 | Startup URL (specified URL / homepage) | both | ✅ `startupUrl` |
 | 6 | OS selector with icons: Windows / macOS / Linux / **iPhone** / Android | both | ✅ `fingerprint.platform` ∈ windows/macos/linux/iphone/android |
 | 7 | System version per OS (Win 10.0.0, macOS 14.5.0, iOS 17.4, Android 14, editable) | both | ✅ `platformVersion` |
-| 8 | Browser select (Chrome / Edge brand) | AdsPower | ✅ `brand` — ⚠ no Firefox kernel in Mirexa (FlowerBrowser equivalent missing; kernel is Chromium-only) |
+| 8 | Browser select (Chrome / Edge brand) | AdsPower | ✅ `brand` — ⚠ no Firefox kernel in AntiDetect Browser (FlowerBrowser equivalent missing; kernel is Chromium-only) |
 | 9 | Browser kernel version dropdown (KERNEL_TAGS via state) | both | ✅ `kernelVersion` |
 | 10 | User-Agent auto (matches OS+kernel) / custom string | both | ✅ `userAgentMode`/`userAgent` |
 | 11 | UA refresh/random button | AdsPower | ✅ regenerates UA (+random kernel from list) |
@@ -48,7 +48,7 @@ profile, launch-side wiring is the core agent's (stored field named) ·
 |---|--------|--------|--------|
 | 20 | IP Detection toggle (check before open; block on failure) | ixBrowser (+AdsPower "only open with available proxy") | ✅ `preferences.checkProxyOnOpen`; blocked-open dialog with explicit Open Direct Anyway (`forceDirect:true`), never silent direct |
 | 21 | Proxy type: No Proxy / HTTP / HTTPS / SOCKS5 / SSH | both | ✅ radios; saved `proxyType` direct/proxy/ssh + scheme in proxy string |
-| 22 | Dynamic extraction URL type (+fetch on open / on check-fail) | Mirexa/ixBrowser dynamic | ✅ `dynamicProxy` |
+| 22 | Dynamic extraction URL type (+fetch on open / on check-fail) | AntiDetect Browser/ixBrowser dynamic | ✅ `dynamicProxy` |
 | 23 | Paste full string auto-splits: `host:port:user:pass`, `user:pass@host:port`, `scheme://…` | both | ✅ verified (host/port/user filled) |
 | 24 | Separate Host / Port / Account / Password fields, two-way synced with paste box | both | ✅ saved as `scheme://user:pass@host:port` |
 | 25 | Saved Proxies library select | both | ✅ `proxyId` + fills fields |
@@ -56,8 +56,8 @@ profile, launch-side wiring is the core agent's (stored field named) ·
 | 27 | Check Proxy button | both | ✅ `proxy:check` |
 | 28 | Check success: "Connection test passed!" + exit IP / country / state / city / ISP / latency (green) | both | ✅ verified with local SOCKS5 (exit IP + geo + latency shown) |
 | 29 | Check failure: clear red message, never blank | both | ✅ core error shown verbatim |
-| 30 | Detected-type correction shown + fields rewritten | Mirexa | ✅ `detectedScheme`/`normalizedProxy` |
-| 31 | Match Proxy Country (timezone/language/GPS from exit) | Mirexa/ixBrowser | ✅ `fingerprint:applyCountry` |
+| 30 | Detected-type correction shown + fields rewritten | AntiDetect Browser | ✅ `detectedScheme`/`normalizedProxy` |
+| 31 | Match Proxy Country (timezone/language/GPS from exit) | AntiDetect Browser/ixBrowser | ✅ `fingerprint:applyCountry` |
 | 32 | Change IP URL | AdsPower | ◐ saved `changeIpUrl`; auto-call on open not wired |
 | 33 | IP checker / detection node select | both | ◐ saved `preferences.ipChecker`; core chooses check services |
 | 34 | SSH host/port/user/password/key path | both | ✅ `ssh{}` |
@@ -96,7 +96,7 @@ regenerates seed + consistent values; seed shown + editable in Overview.
 | 59 | Port scan protection toggle + allowed ports | AdsPower | ✅ `portScanProtection`; ◐ `allowScanPorts` |
 | 60 | Hardware acceleration: Default / On / Off | AdsPower | ◐ saved `hardwareAcceleration` |
 | 61 | TLS fingerprint: Default / Disable TLS features | AdsPower | ◐ saved `tlsMode` |
-| 62 | Fingerprint seed display + regenerate | Mirexa | ✅ |
+| 62 | Fingerprint seed display + regenerate | AntiDetect Browser | ✅ |
 | 63 | Random fingerprint on each open | AdsPower | ◐ `preferences.randomFingerprintOnOpen` (Advanced tab) |
 
 ## Advanced / Preference (AdsPower Advanced, ixBrowser Preference Settings)
@@ -120,7 +120,7 @@ regenerates seed + consistent values; seed shown + editable in Overview.
 ## Totals
 
 - **76 union options** presented in the wizard (35 excluded only: proxy
-  shop, by user order; Firefox kernel has no Mirexa kernel to select).
+  shop, by user order; Firefox kernel has no AntiDetect Browser kernel to select).
 - ✅ fully working in UI+save: 47 · ◐ presented+saved, core launch wiring
   pending: 26 · ⚠ partial: 3 (#8 Firefox, #16 multi-account count,
   #18 cookie merge formats).

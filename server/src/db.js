@@ -5,7 +5,7 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
 /**
- * Mirexa v2 schema.
+ * AntiDetect Browser v2 schema.
  *
  * Account model: every user is a team leader of their own team until a
  * leader adds them to theirs. `users.leader_id` is NULL for a leader and
@@ -202,7 +202,7 @@ function openDb(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true });
   const blobsDir = path.join(dataDir, 'blobs');
   fs.mkdirSync(blobsDir, { recursive: true });
-  const dbPath = path.join(dataDir, 'mirexa.db');
+  const dbPath = path.join(dataDir, 'antidetect.db');
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
@@ -241,7 +241,7 @@ function audit(
     );
   } catch (err) {
     // Auditing must never break the request path, but do not fail silently.
-    console.error('[mirexa] audit write failed:', err.message);
+    console.error('[antidetect] audit write failed:', err.message);
   }
 }
 

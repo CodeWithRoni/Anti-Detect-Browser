@@ -1,6 +1,6 @@
-# Mirexa Desktop v2.0.0
+# AntiDetect Browser Desktop v2.0.0
 
-**Mirexa — Anti Detect Browser.** Team-only antidetect browser (ixBrowser-style layout/workflow, own name, logo and code — no ixBrowser assets). Electron, Windows-first, English UI with বাংলা (BN) switcher and dark-mode toggle. **Unlimited profiles, no caps anywhere**; profile browser folders are created lazily on first launch only.
+**AntiDetect Browser.** Team-only antidetect browser (ixBrowser-style layout/workflow, own name, logo and code — no ixBrowser assets). Electron, Windows-first, English UI with বাংলা (BN) switcher and dark-mode toggle. **Unlimited profiles, no caps anywhere**; profile browser folders are created lazily on first launch only.
 
 Kernel: [adryfish/fingerprint-chromium](https://github.com/adryfish/fingerprint-chromium) (default 150.0.7871.186; other known tags selectable in Settings / per profile).
 
@@ -16,7 +16,7 @@ npm run integration  # two-profile fingerprint probe against ../kernel/probe.htm
 
 On Windows, open **Settings → Download Kernel** on first run (downloads the selected fingerprint-chromium Windows zip from GitHub releases, extracts under the app data dir), or point **Kernel path** at an existing `chrome.exe`. **Check for Kernel Update** queries the GitHub releases API for `adryfish/fingerprint-chromium`.
 
-Data lives in the Electron user-data dir (`data/mirexa.json`, atomic writes). Override with `MIREXA_DATA_DIR`.
+Data lives in the Electron user-data dir (`data/antidetect.json`, atomic writes). Override with `ANTIDETECT_DATA_DIR`.
 
 ## Features (v2)
 
@@ -26,7 +26,7 @@ Data lives in the Electron user-data dir (`data/mirexa.json`, atomic writes). Ov
 - **Transfer codes**: right-click a profile → Transfer → one-time code; receiving account redeems in Team / Sync.
 - **Export/import JSON** file (selected or single profile, right-click menu).
 - **Right-click context menu** on profile rows (open/stop, edit, clone, cookie editor, regenerate seed, export, transfer, delete).
-- Per-profile **number chip + window title** `Mirexa #N name` (kept via CDP injection) and a generated colored number icon PNG (`data/icons/mirexa-N.png`, also set as page favicon). Honest limitation: Chromium has no supported flag to set the Windows taskbar window icon per profile, so the taskbar shows the kernel icon; the number is visible in the window title and tab favicon.
+- Per-profile **number chip + window title** `AntiDetect Browser #N name` (kept via CDP injection) and a generated colored number icon PNG (`data/icons/antidetect-N.png`, also set as page favicon). Honest limitation: Chromium has no supported flag to set the Windows taskbar window icon per profile, so the taskbar shows the kernel icon; the number is visible in the window title and tab favicon.
 
 ### Fingerprint
 Per profile: seed, platform Windows/macOS/Linux + version, brand/version, **kernel version selection** (known fingerprint-chromium tags; download selected kernel in Settings), **User-Agent auto / preset / custom string**, CPU cores, **RAM (deviceMemory)**, **screen resolution** (`--window-size`), timezone/language, **GPS** (off / auto = proxy-country capital / manual coordinates, applied via CDP `Emulation.setGeolocationOverride`), **proxy-country auto-match** button (timezone + language + GPS from proxy check country; ~40-country capital table), **WebRTC mode** (proxy-only / default / disabled), fonts strategy, ClientRects, WebGPU, media-devices list, speech-voices list, **one-click random fingerprint**, **port-scan protection** toggle.
@@ -47,7 +47,7 @@ Flag honesty (only documented kernel flags + standard Chromium flags; see `../ke
 - **Cloud-sync toggles per profile** (cookies / bookmarks / localStorage / extension data) honored in the essential-data blob pack (gzip+base64; cache never synced).
 
 ### Team
-- **Register/login** (anyone can register and becomes their own team leader), configurable server (default `https://mirexa.swaptechbd.com`), local/offline mode fully works without login.
+- **Register/login** (anyone can register and becomes their own team leader), sync server optional (local storage is the default for now; a server URL can be set in Settings), local/offline mode fully works without login.
 - **Team view**: members list, add by username/email, **per-member permission checkboxes** (15 permissions: `profile.open/create/edit/delete/clone/bulk`, `proxy.view/edit`, `cookie.import/export`, `fingerprint.edit`, `profile.transfer`, `extension.manage`, `team.manage`, `api.use`), remove member. Members see all of the leader's profiles; UI disables ungranted actions (server also enforces).
 - **Operation log view** (`GET /api/logs`), profile lock/heartbeat/blob sync while in use.
 
@@ -100,7 +100,7 @@ driver = webdriver.Chrome(options=options)
 
 ## Server API contract (client)
 
-`POST /api/auth/register {username,email,password}`, `POST /api/auth/login` → `{token,user}`; `GET /api/me` → `{user, team:{leaderId,role,permissions[]}}`; `GET/POST/PATCH/DELETE /api/team/members…`; `GET /api/logs`; `POST /api/transfer` + `/api/transfer/redeem`; `/api/proxies` CRUD; `/api/extensions` CRUD; profiles CRUD + recycle (`?deleted=1`, restore, permanent); blob + lock/unlock/heartbeat. Default server `https://mirexa.swaptechbd.com`, configurable in Team / Settings.
+`POST /api/auth/register {username,email,password}`, `POST /api/auth/login` → `{token,user}`; `GET /api/me` → `{user, team:{leaderId,role,permissions[]}}`; `GET/POST/PATCH/DELETE /api/team/members…`; `GET /api/logs`; `POST /api/transfer` + `/api/transfer/redeem`; `/api/proxies` CRUD; `/api/extensions` CRUD; profiles CRUD + recycle (`?deleted=1`, restore, permanent); blob + lock/unlock/heartbeat. Default: local storage (no server), configurable in Team / Settings.
 
 ## Tests
 
@@ -119,7 +119,7 @@ driver = webdriver.Chrome(options=options)
 ```bash
 npx electron-builder --win zip --x64 -c.win.signAndEditExecutable=false
 npx electron-builder --win portable --x64 -c.win.signAndEditExecutable=false
-# → dist/Mirexa-2.0.0-windows-x64.zip, dist/Mirexa-2.0.0-portable.exe
+# → dist/AntiDetect-Browser-2.0.0-windows-x64.zip, dist/AntiDetect-Browser-2.0.0-portable.exe
 ```
 
 (`signAndEditExecutable=false` is also set in `package.json` build config so Linux builds without wine succeed; the in-app icon still shows. For embedded exe icon/version info, build on Windows with `npm run dist:win`.)

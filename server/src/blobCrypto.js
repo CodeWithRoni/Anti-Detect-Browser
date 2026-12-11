@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 
 /**
- * Parse MIREXA_ENCRYPTION_KEY. Accepts:
+ * Parse ANTIDETECT_ENCRYPTION_KEY. Accepts:
  *  - base64 of exactly 32 bytes, or
  *  - 64 hex characters.
  * Returns a 32-byte Buffer, or null when unset. Throws on a malformed key
@@ -16,12 +16,12 @@ function parseEncryptionKey(value) {
   const buf = Buffer.from(v, 'base64');
   if (buf.length === 32) return buf;
   throw new Error(
-    'MIREXA_ENCRYPTION_KEY must be 32 bytes encoded as base64 or 64 hex characters. ' +
+    'ANTIDETECT_ENCRYPTION_KEY must be 32 bytes encoded as base64 or 64 hex characters. ' +
       'Generate one with: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'base64\'))"'
   );
 }
 
-const MAGIC = Buffer.from('MXB1'); // Mirexa Blob v1
+const MAGIC = Buffer.from('MXB1'); // AntiDetect Browser Blob v1
 const IV_LEN = 12;
 const TAG_LEN = 16;
 

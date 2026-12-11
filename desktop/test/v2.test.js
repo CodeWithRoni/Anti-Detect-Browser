@@ -24,7 +24,7 @@ const { buildInjectScript } = require('../src/core/inject');
 const { SyncClient } = require('../src/core/sync');
 const I18N = require('../renderer/i18n');
 
-const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-v2-'));
+const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-v2-'));
 
 /** Build a minimal stored-method ZIP buffer (fixture). */
 function makeZip(files) {
@@ -268,7 +268,7 @@ test('synchronizer event forwarding (mock CDP) + tiling', async () => {
   const sync = new Synchronizer({ master: mockMaster, targets: [mockTarget, mockTarget] });
   await sync.start();
   assert.ok(handlers['Runtime.bindingCalled'], 'binding handler registered');
-  handlers['Runtime.bindingCalled']({ name: '__mirexaSync', payload: JSON.stringify({ type: 'mousePressed', x: 10, y: 20, button: 'left', clickCount: 1 }) });
+  handlers['Runtime.bindingCalled']({ name: '__antidetectSync', payload: JSON.stringify({ type: 'mousePressed', x: 10, y: 20, button: 'left', clickCount: 1 }) });
   await new Promise((r) => setTimeout(r, 20));
   assert.strictEqual(sent.filter((s) => s.method === 'Input.dispatchMouseEvent').length, 2, 'forwarded to both targets');
   await sync.forward({ type: 'keyDown', key: 'a', code: 'KeyA', text: 'a' });
@@ -398,15 +398,15 @@ test('profile number icon PNG + title + inject script', () => {
   const png = numberIconPng(7);
   assert.deepStrictEqual([...png.slice(0, 4)], [137, 80, 78, 71], 'PNG signature');
   assert.ok(png.length > 200);
-  assert.strictEqual(profileTitle(3, 'Gmail Team 01'), 'Mirexa #3 Gmail Team 01');
+  assert.strictEqual(profileTitle(3, 'Gmail Team 01'), 'AntiDetect Browser #3 Gmail Team 01');
   const script = buildInjectScript(
     { fingerprint: { deviceMemory: 16, mediaDevices: 'spoof', voices: 'spoof', platform: 'windows' } },
-    { title: 'Mirexa #3 Gmail Team 01', iconDataUri: 'data:image/png;base64,AAAA' },
+    { title: 'AntiDetect Browser #3 Gmail Team 01', iconDataUri: 'data:image/png;base64,AAAA' },
   );
   assert.match(script, /deviceMemory/);
   assert.match(script, /enumerateDevices/);
   assert.match(script, /getVoices/);
-  assert.match(script, /Mirexa #3/);
+  assert.match(script, /AntiDetect Browser #3/);
 });
 
 test('v2.1 regressions: accept-lang bare codes, explicit direct override, memory cap', () => {

@@ -3,11 +3,11 @@
  * Synchronizer: mirror master window input/navigation to target windows via CDP.
  * Clients are anything with send(method, params) (CdpClient in production,
  * mocks in tests). Master events come from an injected capture script that
- * calls the Runtime binding `__mirexaSync(json)`.
+ * calls the Runtime binding `__antidetectSync(json)`.
  */
 const CAPTURE_SCRIPT = `(() => {
-  if (window.__mirexaSyncInstalled) return; window.__mirexaSyncInstalled = true;
-  const send = (o) => { try { window.__mirexaSync(JSON.stringify(o)); } catch (e) {} };
+  if (window.__antidetectSyncInstalled) return; window.__antidetectSyncInstalled = true;
+  const send = (o) => { try { window.__antidetectSync(JSON.stringify(o)); } catch (e) {} };
   const pos = (e) => ({ x: e.clientX, y: e.clientY, button: ['left','middle','right'][e.button] || 'left', buttons: e.buttons, modifiers: (e.altKey?1:0)|(e.ctrlKey?2:0)|(e.metaKey?4:0)|(e.shiftKey?8:0), clickCount: e.detail || 1 });
   let __mm=0; addEventListener('mousemove', (e) => { const n=Date.now(); if (n-__mm<33) return; __mm=n; send({ type: 'mouseMoved', ...pos(e) }); }, true);
   addEventListener('mousedown', (e) => send({ type: 'mousePressed', ...pos(e) }), true);
@@ -83,10 +83,10 @@ class Synchronizer {
     if (!this.master) throw new Error('Synchronizer: master client required');
     await this.master.send('Runtime.enable').catch(() => {});
     await this.master.send('Page.enable').catch(() => {});
-    await this.master.send('Runtime.addBinding', { name: '__mirexaSync' }).catch(() => {});
+    await this.master.send('Runtime.addBinding', { name: '__antidetectSync' }).catch(() => {});
     if (this.master.on) {
       this.master.on('Runtime.bindingCalled', (params) => {
-        if (params.name !== '__mirexaSync') return;
+        if (params.name !== '__antidetectSync') return;
         try { const ev = JSON.parse(params.payload); this._queue = (this._queue || Promise.resolve()).then(() => this.forward(ev)).catch(() => {}); } catch {}
       });
       // re-inject capture script after each navigation

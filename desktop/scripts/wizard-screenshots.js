@@ -46,12 +46,12 @@ function startSocks() {
 
 async function main() {
   const socks = await startSocks();
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-wiz-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-wiz-'));
   const debugPort = 21000 + Math.floor(Math.random() * 2000);
   const electron = path.join(__dirname, '..', 'node_modules', '.bin', 'electron');
   const proc = spawn('xvfb-run', ['-a', electron, '.', '--no-sandbox', `--remote-debugging-port=${debugPort}`], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, MIREXA_DATA_DIR: dataDir },
+    env: { ...process.env, ANTIDETECT_DATA_DIR: dataDir },
     stdio: ['ignore', 'pipe', 'pipe'], detached: true,
   });
   let log = '';
@@ -124,7 +124,7 @@ async function main() {
     // Consistency indicator: touch points on a desktop OS must warn,
     // then clearing it must show the consistent state (warn-only: save works).
     await ev(`document.querySelector('[data-wtab="fingerprint"]').click()`);
-    console.log('consistency fn exposed:', await ev(`typeof window.mirexaConsistency`));
+    console.log('consistency fn exposed:', await ev(`typeof window.antidetectConsistency`));
     await setVal('#fTouch', '5');
     await new Promise((r) => setTimeout(r, 300));
     console.log('consistency warnings:', await ev(`document.querySelector('#ovConsistency').innerText.replace(/\\n/g,' | ')`));

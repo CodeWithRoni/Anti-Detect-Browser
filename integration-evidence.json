@@ -12,8 +12,8 @@
   },
   "plaintextLeakOnDisk": false,
   "serverLog": [
-    "[mirexa] bootstrap admin \"boss\" created",
-    "[mirexa] sync server listening on http://127.0.0.1:18787",
-    "[mirexa] data dir: /tmp/mirexa-srv-gBqDss"
+    "[antidetect] bootstrap admin \"boss\" created",
+    "[antidetect] sync server listening on http://127.0.0.1:18787",
+    "[antidetect] data dir: /tmp/antidetect-srv-gBqDss"
   ]
 }

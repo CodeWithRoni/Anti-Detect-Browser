@@ -393,7 +393,7 @@ class Launcher {
     const args = buildLaunchArgs(profile, { userDataDir, relayPort: relay ? relay.port : null, debugPort, proxyOverride, extensionPaths, extraArgs });
     const target = url || profile.startupUrl || 'about:blank';
     args.push(target);
-    const logPath = path.join(userDataDir, 'mirexa-kernel.log');
+    const logPath = path.join(userDataDir, 'antidetect-kernel.log');
     let logFd = null;
     try { logFd = fs.openSync(logPath, 'a'); } catch {}
     const proc = spawn(exe, args, {

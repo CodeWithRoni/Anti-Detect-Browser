@@ -1,4 +1,4 @@
-# ixBrowser / AdsPower research + Mirexa gap closure (v2.1)
+# ixBrowser / AdsPower research + AntiDetect Browser gap closure (v2.1)
 
 Sources (official docs/help/API): ixbrowser.com/update-logs,
 ixbrowser.com/guide_question, github.com/ixspyinc/ixbrowser-local-api-python,

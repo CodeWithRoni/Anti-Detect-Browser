@@ -3,7 +3,7 @@
  * Launches the real fingerprint kernel headless with the exact
  * buildLaunchArgs + inject + applyCdpEmulation path main.js uses.
  * Usage: node scripts/verify-core.js [kernelPath]
- * Evidence JSON + screenshots land in /tmp/mirexa-verify/. */
+ * Evidence JSON + screenshots land in /tmp/antidetect-verify/. */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -14,7 +14,7 @@ const { randomFingerprint, resolveConsistency } = require('../src/core/fingerpri
 
 const kernelPath = process.argv[2]
   || path.join(__dirname, '..', '..', 'kernel', 'ungoogled-chromium-150.0.7871.186-1-x86_64_linux', 'chrome');
-const outDir = '/tmp/mirexa-verify';
+const outDir = '/tmp/antidetect-verify';
 fs.mkdirSync(outDir, { recursive: true });
 
 const PROBE = `(() => ({
@@ -52,10 +52,10 @@ const PROBE = `(() => ({
 }))()`;
 
 async function runCase(name, fingerprint, url, { screenshot = false } = {}) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-verify-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-verify-'));
   const launcher = new Launcher({ kernelPath, dataDir });
   // VM egress requires an authenticated proxy from the environment;
-  // route the kernel through Mirexa's own relay with it (never logged)
+  // route the kernel through AntiDetect Browser's own relay with it (never logged)
   // so external sites are reachable exactly like a proxied profile.
   const egress = process.env.HTTPS_PROXY || process.env.https_proxy || '';
   const profile = { id: name, name, proxy: egress, fingerprint: resolveConsistency(fingerprint).fingerprint };

@@ -1,4 +1,4 @@
-# Mirexa v2.1.0 — fix + evidence report
+# AntiDetect Browser v2.1.0 — fix + evidence report
 
 User rejected v2.0.0: profile opened, but proxy set + check did not work.
 APK dropped by user (not touched).
@@ -68,7 +68,7 @@ APK dropped by user (not touched).
 - CDP client: send timeout + sessionId support.
 - Kernel download always fetched Windows zip → platform-aware (win zip /
   linux tar.xz / mac clear error). Kernel stderr now logged per profile
-  (`mirexa-kernel.log`) instead of discarded.
+  (`antidetect-kernel.log`) instead of discarded.
 - UI: `hidden` attribute overridden by CSS (SSH/dynamic fields always
   visible), proxy input squeezed by type selector — both fixed, screenshot
   verified.

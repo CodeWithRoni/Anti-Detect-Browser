@@ -1,9 +1,9 @@
 {
-  "description": "Mirexa team profile sync server v2 (Node 24 built-ins only, no dependencies)",
+  "description": "AntiDetect Browser team profile sync server v2 (Node 24 built-ins only, no dependencies)",
   "engines": {
     "node": ">=24"
   },
-  "name": "mirexa-sync-server",
+  "name": "antidetect-sync-server",
   "private": true,
   "scripts": {
     "start": "node src/server.js",

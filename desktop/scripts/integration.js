@@ -13,12 +13,12 @@ const { buildLaunchArgs } = require('../src/core/launch');
 const { detectDevKernel } = require('../src/core/kernel');
 
 const desktopRoot = path.join(__dirname, '..');
-const kernelPath = process.env.MIREXA_KERNEL || detectDevKernel(desktopRoot);
+const kernelPath = process.env.ANTIDETECT_KERNEL || detectDevKernel(desktopRoot);
 const probe = path.join(desktopRoot, '..', 'kernel', 'probe.html');
 if (!kernelPath || !fs.existsSync(kernelPath)) { console.error('Kernel not found:', kernelPath); process.exit(1); }
 if (!fs.existsSync(probe)) { console.error('Probe not found:', probe); process.exit(1); }
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-integration-'));
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-integration-'));
 const store = new Store(dataDir);
 const seeds = [111111, 987654];
 const results = [];

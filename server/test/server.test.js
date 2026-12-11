@@ -10,7 +10,7 @@ const crypto = require('node:crypto');
 const { createApp } = require('../src/app');
 
 const ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
-const PLAINTEXT_MARKER = 'MIREXA-PLAINTEXT-MARKER-9f27c1-do-not-store-me';
+const PLAINTEXT_MARKER = 'ANTIDETECT-PLAINTEXT-MARKER-9f27c1-do-not-store-me';
 
 let app;
 let base;
@@ -39,7 +39,7 @@ async function req(method, pathname, { token, body } = {}) {
 }
 
 before(async () => {
-  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-test-'));
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-test-'));
   app = createApp({
     dataDir,
     encryptionKey: ENCRYPTION_KEY,
@@ -267,7 +267,7 @@ test('lock conflict returns 409 with lockedBy; unlock frees it', async () => {
 });
 
 test('lock auto-expires without heartbeat', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-test-expiry-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-test-expiry-'));
   const shortApp = createApp({
     dataDir: dir,
     encryptionKey: ENCRYPTION_KEY,

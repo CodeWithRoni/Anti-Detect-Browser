@@ -45,12 +45,12 @@ function startSocks() {
 
 async function main() {
   const socks = await startSocks();
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-ui-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-ui-'));
   const debugPort = 19000 + Math.floor(Math.random() * 2000);
   const electron = path.join(__dirname, '..', 'node_modules', '.bin', 'electron');
   const proc = spawn('xvfb-run', ['-a', electron, '.', '--no-sandbox', `--remote-debugging-port=${debugPort}`], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, MIREXA_DATA_DIR: dataDir },
+    env: { ...process.env, ANTIDETECT_DATA_DIR: dataDir },
     stdio: ['ignore', 'pipe', 'pipe'], detached: true,
   });
   let log = '';

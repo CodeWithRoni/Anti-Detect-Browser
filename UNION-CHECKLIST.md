@@ -1,4 +1,4 @@
-# Mirexa — TOTAL antidetect union checklist (all major products)
+# AntiDetect Browser — TOTAL antidetect union checklist (all major products)
 
 Researched 2026-12-11 (web, official docs/help/feature pages + reviews).
 Base: `CREATE-PROFILE-CHECKLIST.md` (AdsPower ∪ ixBrowser, 76 options, #1–#76 —
@@ -161,7 +161,7 @@ profile, launch-side wiring is the core agent's (stored field named) ·
 | 101 | Canvas mode Block (in addition to Noise/Real) | GoLogin (Block = detectable, not recommended) | ◐ `fingerprint.canvas='block'` |
 | 102 | Font list masking toggle (curated list vs real fonts) | GoLogin | ◐ `fingerprint.fontsMasking` (default on) |
 | 103 | Client Hints mode: Default / Noise / Real (Sec-CH-UA, X-Browser-Validation) | Dolphin, Linken | ◐ `fingerprint.clientHints` |
-| 104 | Fingerprint generation: Standard / Hybrid (real device + noise) / Real-device DB | Linken, GoLogin, Kameleo | ◐ `fingerprint.generationMode`; `realdb` has no cloud DB in Mirexa (see ✕ below) |
+| 104 | Fingerprint generation: Standard / Hybrid (real device + noise) / Real-device DB | Linken, GoLogin, Kameleo | ◐ `fingerprint.generationMode`; `realdb` has no cloud DB in AntiDetect Browser (see ✕ below) |
 | 105 | Browser plugins: enable PDF viewer / Widevine (default off) | GoLogin | ◐ `fingerprint.enablePlugins` |
 | 106 | WebRTC Adaptive mode (follows connection type) | Linken (default there) | ◐ `fingerprint.webrtc='adaptive'`; core maps the other modes today |
 | 107 | WebRTC public-IP override | GoLogin (WebRTC IP override) | ◐ `fingerprint.webrtcPublicIp` |
@@ -186,10 +186,10 @@ profile, launch-side wiring is the core agent's (stored field named) ·
 | 126 | Map-style location picker (offline-friendly) | User addition (no reference product ships an offline picker; all use lat/lng fields) | ✅ clickable/draggable world-grid canvas (`#geoMap`, equirectangular graticule, marker at current coords, no tiles, no network). A tile-based map was NOT built: it needs network access and would break offline use — stated here, not hidden |
 | 127 | Timezone / Language / Geolocation mode radios drive the custom fields (disabled unless Custom) | GoLogin (fill-from-IP toggles), AdsPower/ixBrowser Based-on-IP modes | ✅ `syncModeFields()` in `updateOverview()`: timezone input, language select and all geo fields (+ map) are disabled unless their mode is Custom; the current timezone's offset is shown next to the field. CDP application of the values is the core agent's job |
 
-## Already covered by existing Mirexa features (no new field)
+## Already covered by existing AntiDetect Browser features (no new field)
 
 - Workspaces / Desktops (Linken desktops, Multilogin workspaces) → **groups**
-  (`group` + group filter); a workspace is a group in Mirexa.
+  (`group` + group filter); a workspace is a group in AntiDetect Browser.
 - Profile templates / presets (Linken preset, Hidemyacc templates, Kameleo
   templates) → **partial**: bulk create + clone + `profileType` cover most;
   no saved named-template object yet.
@@ -207,9 +207,9 @@ profile, launch-side wiring is the core agent's (stored field named) ·
 
 | Option | Source | Reason |
 |---|---|---|
-| Firefox kernel / Stealthfox engine | Multilogin, Hidemyacc, Dolphin | No Firefox kernel in Mirexa (Chromium-only); needs a second engine build + maintenance. Same as base #8. |
+| Firefox kernel / Stealthfox engine | Multilogin, Hidemyacc, Dolphin | No Firefox kernel in AntiDetect Browser (Chromium-only); needs a second engine build + maintenance. Same as base #8. |
 | Safari browser / Safari kernel | Hidemyacc, Kameleo, Linken | No Safari engine on Windows/Linux; iPhone Safari UA exists via CriOS. |
-| Real-device fingerprint cloud DB (search by device/browser) | GoLogin, Kameleo, Linken config pool, Multilogin | Needs a licensed/maintained cloud database of real fingerprints; Mirexa generates from seed locally. `generationMode='realdb'` is saved but has no DB behind it. |
+| Real-device fingerprint cloud DB (search by device/browser) | GoLogin, Kameleo, Linken config pool, Multilogin | Needs a licensed/maintained cloud database of real fingerprints; AntiDetect Browser generates from seed locally. `generationMode='realdb'` is saved but has no DB behind it. |
 | Real Android cloud phones (real IMEI / Android ID / MAC) | Multilogin X | Needs hosted real phone hardware; local emulation cannot provide genuine identifiers. |
 | Built-in proxy shop / free proxy pool | Dolphin, Incogniton, Linken, GoLogin | Excluded by user order (same as base #35 — no built-in proxy shop). |
 | No-code scenario / automation builder (drag-and-drop, Record, Script Store) | Dolphin Scenarios, Hidemyacc Automation | A scenario engine + recorder + runner is a separate subsystem; Local API + Synchronizer already exist for scripted automation. |

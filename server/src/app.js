@@ -71,7 +71,7 @@ function stableStringify(value) {
 }
 
 /**
- * Build the Mirexa sync server (v2).
+ * Build the AntiDetect Browser sync server (v2).
  *
  * Options (all optional; env vars are the defaults so tests can override):
  *   dataDir, encryptionKey (Buffer|string), tokenSecret, tokenTtlMs,
@@ -90,17 +90,17 @@ function createApp(options = {}) {
   let encryptionKey =
     options.encryptionKey instanceof Buffer
       ? options.encryptionKey
-      : parseEncryptionKey(options.encryptionKey || process.env.MIREXA_ENCRYPTION_KEY);
+      : parseEncryptionKey(options.encryptionKey || process.env.ANTIDETECT_ENCRYPTION_KEY);
   if (!encryptionKey) {
     if (production) {
       throw new Error(
-        'MIREXA_ENCRYPTION_KEY is required in production. Generate one with: ' +
+        'ANTIDETECT_ENCRYPTION_KEY is required in production. Generate one with: ' +
           'node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'base64\'))"'
       );
     }
     encryptionKey = crypto.randomBytes(32);
     console.warn(
-      '[mirexa] WARNING: MIREXA_ENCRYPTION_KEY not set — using an ephemeral key. ' +
+      '[antidetect] WARNING: ANTIDETECT_ENCRYPTION_KEY not set — using an ephemeral key. ' +
         'Profile blobs will be unreadable after restart. Set it in .env (see .env.example).'
     );
   }
@@ -110,27 +110,27 @@ function createApp(options = {}) {
   // the encryption key so a single secret in .env is enough to run safely.
   const tokenSecret =
     options.tokenSecret ||
-    process.env.MIREXA_TOKEN_SECRET ||
-    crypto.createHmac('sha256', encryptionKey).update('mirexa-token-secret-v1').digest('hex');
+    process.env.ANTIDETECT_TOKEN_SECRET ||
+    crypto.createHmac('sha256', encryptionKey).update('antidetect-token-secret-v1').digest('hex');
 
   const config = {
     dataDir,
-    tokenTtlMs: options.tokenTtlMs ?? intFromEnv('MIREXA_TOKEN_TTL_HOURS', 168) * 3600 * 1000,
-    lockTtlMs: options.lockTtlMs ?? intFromEnv('MIREXA_LOCK_TTL_MS', 3 * 60 * 1000),
-    loginMaxAttempts: options.loginMaxAttempts ?? intFromEnv('MIREXA_LOGIN_MAX_ATTEMPTS', 10),
-    loginWindowMs: options.loginWindowMs ?? intFromEnv('MIREXA_LOGIN_WINDOW_MS', 15 * 60 * 1000),
-    registerMaxAttempts: options.registerMaxAttempts ?? intFromEnv('MIREXA_REGISTER_MAX_ATTEMPTS', 60),
-    registerWindowMs: options.registerWindowMs ?? intFromEnv('MIREXA_REGISTER_WINDOW_MS', 60 * 60 * 1000),
-    transferTtlMs: options.transferTtlMs ?? intFromEnv('MIREXA_TRANSFER_TTL_MS', 7 * 24 * 3600 * 1000),
-    maxBodyBytes: options.maxBodyBytes ?? intFromEnv('MIREXA_MAX_BODY_BYTES', 2 * 1024 * 1024),
-    maxBlobBytes: options.maxBlobBytes ?? intFromEnv('MIREXA_MAX_BLOB_BYTES', 50 * 1024 * 1024),
+    tokenTtlMs: options.tokenTtlMs ?? intFromEnv('ANTIDETECT_TOKEN_TTL_HOURS', 168) * 3600 * 1000,
+    lockTtlMs: options.lockTtlMs ?? intFromEnv('ANTIDETECT_LOCK_TTL_MS', 3 * 60 * 1000),
+    loginMaxAttempts: options.loginMaxAttempts ?? intFromEnv('ANTIDETECT_LOGIN_MAX_ATTEMPTS', 10),
+    loginWindowMs: options.loginWindowMs ?? intFromEnv('ANTIDETECT_LOGIN_WINDOW_MS', 15 * 60 * 1000),
+    registerMaxAttempts: options.registerMaxAttempts ?? intFromEnv('ANTIDETECT_REGISTER_MAX_ATTEMPTS', 60),
+    registerWindowMs: options.registerWindowMs ?? intFromEnv('ANTIDETECT_REGISTER_WINDOW_MS', 60 * 60 * 1000),
+    transferTtlMs: options.transferTtlMs ?? intFromEnv('ANTIDETECT_TRANSFER_TTL_MS', 7 * 24 * 3600 * 1000),
+    maxBodyBytes: options.maxBodyBytes ?? intFromEnv('ANTIDETECT_MAX_BODY_BYTES', 2 * 1024 * 1024),
+    maxBlobBytes: options.maxBlobBytes ?? intFromEnv('ANTIDETECT_MAX_BLOB_BYTES', 50 * 1024 * 1024),
     corsOrigins:
       options.corsOrigins ??
-      (process.env.MIREXA_CORS_ORIGINS || '')
+      (process.env.ANTIDETECT_CORS_ORIGINS || '')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
-    trustProxy: options.trustProxy ?? process.env.MIREXA_TRUST_PROXY === '1',
+    trustProxy: options.trustProxy ?? process.env.ANTIDETECT_TRUST_PROXY === '1',
   };
 
   const { db, blobsDir } = openDb(dataDir);
@@ -144,13 +144,13 @@ function createApp(options = {}) {
   // never admins.
   const userCount = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
   if (userCount === 0) {
-    const adminUsername = options.adminUsername || process.env.MIREXA_ADMIN_USERNAME;
-    const adminPassword = options.adminPassword || process.env.MIREXA_ADMIN_PASSWORD;
+    const adminUsername = options.adminUsername || process.env.ANTIDETECT_ADMIN_USERNAME;
+    const adminPassword = options.adminPassword || process.env.ANTIDETECT_ADMIN_PASSWORD;
     if (adminUsername && adminPassword) {
       if (!USERNAME_RE.test(adminUsername)) {
-        throw new Error('MIREXA_ADMIN_USERNAME must be 3-64 chars of letters, digits, dot, dash or underscore');
+        throw new Error('ANTIDETECT_ADMIN_USERNAME must be 3-64 chars of letters, digits, dot, dash or underscore');
       }
-      if (adminPassword.length < 8) throw new Error('MIREXA_ADMIN_PASSWORD must be at least 8 characters');
+      if (adminPassword.length < 8) throw new Error('ANTIDETECT_ADMIN_PASSWORD must be at least 8 characters');
       db.prepare(
         'INSERT INTO users (id, username, email, password_hash, role, leader_id, permissions, created_at) VALUES (?, ?, NULL, ?, ?, NULL, ?, ?)'
       ).run(
@@ -161,7 +161,7 @@ function createApp(options = {}) {
         '[]',
         new Date().toISOString()
       );
-      console.log(`[mirexa] bootstrap admin "${adminUsername}" created`);
+      console.log(`[antidetect] bootstrap admin "${adminUsername}" created`);
     }
   }
 
@@ -990,10 +990,10 @@ function createApp(options = {}) {
 
   // ---- Auth handlers ---------------------------------------------------------
   // Test hook only: a fixed verification code for the automated test
-  // suite (MIREXA_TEST_CODE=123456). Never set in production — without
+  // suite (ANTIDETECT_TEST_CODE=123456). Never set in production — without
   // it codes are random 6-digit values.
   function makeVerificationCode() {
-    const t = process.env.MIREXA_TEST_CODE;
+    const t = process.env.ANTIDETECT_TEST_CODE;
     if (t && /^\d{6}$/.test(t)) return t;
     return String(Math.floor(100000 + Math.random() * 900000));
   }
@@ -1034,7 +1034,7 @@ function createApp(options = {}) {
        code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0`
     ).run(email.toLowerCase(), email, username, hashPassword(password), codeHash, expiresAt, new Date().toISOString());
     const sent = await sendVerificationCode(email, code);
-    if (!sent.sent) console.log(`[mirexa] verification code for ${email}: ${code} (email not sent: ${sent.reason} — configure MIREXA_SMTP_* to send from mirexa@swaptechbd.com)`);
+    if (!sent.sent) console.log(`[antidetect] verification code for ${email}: ${code} (email not sent: ${sent.reason} — configure ANTIDETECT_SMTP_* to send from antidetect@example.com)`);
     return sendJson(req, res, 201, { ok: true, codeSent: true, emailSent: sent.sent, email });
   }
 
@@ -1053,7 +1053,7 @@ function createApp(options = {}) {
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     db.prepare('UPDATE pending_registrations SET code_hash = ?, expires_at = ?, attempts = 0 WHERE email = ?').run(codeHash, expiresAt, email);
     const sent = await sendVerificationCode(email, code);
-    if (!sent.sent) console.log(`[mirexa] verification code for ${email}: ${code} (email not sent: ${sent.reason})`);
+    if (!sent.sent) console.log(`[antidetect] verification code for ${email}: ${code} (email not sent: ${sent.reason})`);
     return sendJson(req, res, 200, { ok: true, codeSent: true, emailSent: sent.sent });
   }
 
@@ -1639,7 +1639,7 @@ function createApp(options = {}) {
     const plaintext = Buffer.from(body.data, 'base64');
     if (plaintext.length > config.maxBlobBytes) {
       return sendError(req, res, 413, 'blob_too_large',
-        `blob exceeds the ${config.maxBlobBytes}-byte limit (MIREXA_MAX_BLOB_BYTES)`);
+        `blob exceeds the ${config.maxBlobBytes}-byte limit (ANTIDETECT_MAX_BLOB_BYTES)`);
     }
     const encrypted = encryptBlob(plaintext, encryptionKey);
     const finalPath = blobPath(profileId);
@@ -1672,9 +1672,9 @@ function createApp(options = {}) {
     try {
       plaintext = decryptBlob(fs.readFileSync(blobPath(profileId)), encryptionKey);
     } catch (err) {
-      console.error(`[mirexa] blob decrypt failed for profile ${profileId}:`, err.message);
+      console.error(`[antidetect] blob decrypt failed for profile ${profileId}:`, err.message);
       return sendError(req, res, 500, 'blob_decrypt_failed',
-        'stored blob could not be decrypted (wrong MIREXA_ENCRYPTION_KEY or corrupt file)');
+        'stored blob could not be decrypted (wrong ANTIDETECT_ENCRYPTION_KEY or corrupt file)');
     }
     log(ctx, req, 'blob.pull', { targetType: 'profile', targetId: profileId, details: { size: plaintext.length } });
     return sendJson(req, res, 200, {
@@ -1776,7 +1776,7 @@ function createApp(options = {}) {
 
   function hashTransferCode(code) {
     const normalized = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    return crypto.createHash('sha256').update(`mirexa-transfer:${normalized}`).digest('hex');
+    return crypto.createHash('sha256').update(`antidetect-transfer:${normalized}`).digest('hex');
   }
 
   function serializeTransfer(row, ctx) {
@@ -2556,7 +2556,7 @@ function createApp(options = {}) {
     }
 
     if (pathname === '/' && method === 'GET') {
-      return sendJson(req, res, 200, { ok: true, name: 'mirexa-sync-server' });
+      return sendJson(req, res, 200, { ok: true, name: 'antidetect-sync-server' });
     }
     if (pathname === '/api/health' && method === 'GET') {
       return sendJson(req, res, 200, { ok: true });
@@ -2751,7 +2751,7 @@ function createApp(options = {}) {
       if (err && err.status) {
         return sendError(req, res, err.status, err.code || 'error', err.message);
       }
-      console.error('[mirexa] unhandled error:', err);
+      console.error('[antidetect] unhandled error:', err);
       if (!res.headersSent) sendError(req, res, 500, 'internal_error', 'internal server error');
       else res.end();
     });

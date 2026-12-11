@@ -1,6 +1,6 @@
 'use strict';
 /* Real end-to-end evidence: local auth proxies + real kernel launch.
-   Run: node scripts/e2e.js  (needs ../../kernel Linux build or MIREXA_KERNEL) */
+   Run: node scripts/e2e.js  (needs ../../kernel Linux build or ANTIDETECT_KERNEL) */
 const net = require('net');
 const http = require('http');
 const fs = require('fs');
@@ -151,10 +151,10 @@ async function main() {
   }
 
   // --- kernel launch through proxy, fingerprint values ---
-  const kernel = process.env.MIREXA_KERNEL ||
+  const kernel = process.env.ANTIDETECT_KERNEL ||
     path.join(__dirname, '..', '..', 'kernel', 'ungoogled-chromium-150.0.7871.186-1-x86_64_linux', 'chrome');
   if (!fs.existsSync(kernel)) { record('kernel present', false, kernel); finish(echo, hp, sp); return; }
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-e2e-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-e2e-'));
   const launcher = new Launcher({ kernelPath: kernel, dataDir });
   const mkProfile = (id, seed, proxy) => ({
     id, name: id, number: 1, proxy, proxyType: 'proxy', startupUrl: 'about:blank',
@@ -184,7 +184,7 @@ async function main() {
         tz: Intl.DateTimeFormat().resolvedOptions().timeZone, hwc: navigator.hardwareConcurrency,
         title: document.title, body: document.body ? document.body.innerText.slice(0,80) : '' };
       const c = document.createElement('canvas'); c.width=200; c.height=50;
-      const x = c.getContext('2d'); x.font='16px Arial'; x.fillText('Mirexa fingerprint', 2, 20);
+      const x = c.getContext('2d'); x.font='16px Arial'; x.fillText('AntiDetect Browser fingerprint', 2, 20);
       out.canvas = c.toDataURL().slice(-40);
       try { const gl = document.createElement('canvas').getContext('webgl');
         const ext = gl.getExtension('WEBGL_debug_renderer_info');

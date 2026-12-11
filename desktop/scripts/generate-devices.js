@@ -1,8 +1,8 @@
 'use strict';
-/* Mirexa device-model library — SOURCE OF TRUTH.
+/* AntiDetect Browser device-model library — SOURCE OF TRUTH.
  * Run `node scripts/generate-devices.js` to regenerate
  *   src/core/devices.js   (Node, require-able from main/preload)
- *   renderer/devices.js  (browser, window.MIREXA_DEVICES)
+ *   renderer/devices.js  (browser, window.ANTIDETECT_DEVICES)
  * Run with --check to verify the generated files are in sync (no writes).
  *
  * AUTHENTICITY RULES (user core principle):
@@ -1149,7 +1149,7 @@ const coreSrc = `${HEADER}'use strict';\nconst DEVICES = ${JSON.stringify(DEVICE
   + `function countsByOs() { const c = {}; for (const d of DEVICES) c[d.os] = (c[d.os] || 0) + 1; return c; }\n`
   + `function countsByBrand() { const c = {}; for (const d of DEVICES) c[d.brand] = (c[d.brand] || 0) + 1; return c; }\n`
   + `module.exports = { DEVICES, findDevice, devicesForOs, countsByOs, countsByBrand };\n`;
-const rendererSrc = `${HEADER}'use strict';\n/* Browser copy of the same dataset (renderer has no Node require).\n * Keep in sync via scripts/generate-devices.js. */\nwindow.MIREXA_DEVICES = ${JSON.stringify(DEVICES, null, 2)};\n`;
+const rendererSrc = `${HEADER}'use strict';\n/* Browser copy of the same dataset (renderer has no Node require).\n * Keep in sync via scripts/generate-devices.js. */\nwindow.ANTIDETECT_DEVICES = ${JSON.stringify(DEVICES, null, 2)};\n`;
 
 if (process.argv.includes('--check')) {
   const bad = [];

@@ -1,4 +1,4 @@
-# Mirexa — Team Antidetect Browser
+# AntiDetect Browser
 
 Team-only (4 people) ixBrowser-style antidetect browser system. Own name, logo and code; layout/workflow parity with ixBrowser, no ixBrowser assets. Unlimited profiles, no artificial caps. No billing/licensing/public signup.
 
@@ -14,17 +14,16 @@ Team-only (4 people) ixBrowser-style antidetect browser system. Own name, logo a
 ## Architecture
 
 ```
-Team PC (Mirexa desktop)                VPS (later, not deployed yet)
+Team PC (AntiDetect Browser desktop)                VPS (later, not deployed yet)
 ┌─────────────────────────┐             ┌──────────────────────────────────┐
-│ Profile panel (Electron)│  HTTPS      │ Nginx :443 mirexa.swaptechbd.com │
+│ Profile panel (Electron)│  HTTPS      │ Nginx :443 antidetect.example.com │
 │ fingerprint-chromium    │ ──────────► │  └─► container 127.0.0.1:8787    │
 │ per profile: own        │  metadata,  │      caps: 512MB RAM, 0.5 CPU    │
 │ user-data-dir, proxy,   │  encrypted  │      SQLite + encrypted blobs    │
 │ fingerprint seed        │  blob, lock │      daily backup + off-server   │
 └─────────────────────────┘             └──────────────────────────────────┘
 Browser runs on the team PC (real Windows fingerprint, PC RAM limits
-parallel profiles). VPS only syncs. Default server URL in the app:
-https://mirexa.swaptechbd.com (configurable in Settings).
+parallel profiles). VPS only syncs. Default: local storage (no server). A sync server URL can be set in Settings if you re-enable the server.
 ```
 
 Authenticated proxies: upstream kernel `--proxy-server` does not support
@@ -42,8 +41,8 @@ injects proxy credentials (HTTP and SOCKS5 upstream supported).
   profile, lock conflict `409 lockedBy=boss`, no plaintext marker on disk.
 - Bulk create 1000 profiles ~15ms, zero user-data-dirs until first launch.
 - Windows artifacts exist and were verified by contents:
-  `desktop/dist/Mirexa-1.0.0-windows-x64.zip` (107MB),
-  `desktop/dist/Mirexa-1.0.0-portable.exe` (71MB). Unsigned, exe icon/version
+  `desktop/dist/AntiDetect-Browser-1.0.0-windows-x64.zip` (107MB),
+  `desktop/dist/AntiDetect-Browser-1.0.0-portable.exe` (71MB). Unsigned, exe icon/version
   resource not embedded (built on Linux without wine; see desktop README).
 
 ## Not verified yet
@@ -59,12 +58,12 @@ injects proxy credentials (HTTP and SOCKS5 upstream supported).
 ## Deployment (later, on explicit approval)
 
 Full steps in `server/README.md`. Summary: Cloudflare A record
-`mirexa` → VPS IP, **DNS-only (grey cloud)** for API sync + Let's Encrypt on
-the VPS; Mirexa files and sync server both live on the VPS; container isolated
-with CPU/RAM caps behind Nginx HTTPS vhost for `mirexa.swaptechbd.com`;
+`antidetect` → VPS IP, **DNS-only (grey cloud)** for API sync + Let's Encrypt on
+the VPS; AntiDetect Browser files and sync server both live on the VPS; container isolated
+with CPU/RAM caps behind Nginx HTTPS vhost for `antidetect.example.com`;
 daily backup with off-server copy; rollback = compose down + remove vhost,
 cron and DNS record — other VPS services untouched. Verify existing services
-(Hisab Ghor, swaptechbd.eu.cc, mail, Guest Browser) before/after.
+(Hisab Ghor, your other VPS services, mail, Guest Browser) before/after.
 
 ## Phase 3 (not built)
 

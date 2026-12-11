@@ -5,7 +5,7 @@
 'use strict';
 /* Browser copy of the same dataset (renderer has no Node require).
  * Keep in sync via scripts/generate-devices.js. */
-window.MIREXA_DEVICES = [
+window.ANTIDETECT_DEVICES = [
   {
     "id": "apple-iphone-6",
     "brand": "Apple",

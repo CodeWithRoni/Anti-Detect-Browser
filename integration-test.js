@@ -3,9 +3,9 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
 const { SyncClient } = require('./desktop/src/core/sync');
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-srv-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-srv-'));
   const port = 18787;
-  const srv = spawn('node', ['src/server.js'], { cwd: path.join(__dirname, 'server'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA_DIR: dir, MIREXA_ADMIN_USERNAME: 'boss', MIREXA_ADMIN_PASSWORD: 'test-pass-123', MIREXA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64') }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const srv = spawn('node', ['src/server.js'], { cwd: path.join(__dirname, 'server'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATA_DIR: dir, ANTIDETECT_ADMIN_USERNAME: 'boss', ANTIDETECT_ADMIN_PASSWORD: 'test-pass-123', ANTIDETECT_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64') }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
   try {
     for (let i = 0; i < 50; i++) { try { const r = await fetch(`http://127.0.0.1:${port}/api/health`); if (r.ok) break; } catch {} await new Promise(r => setTimeout(r, 200)); }

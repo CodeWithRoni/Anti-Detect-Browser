@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Mirexa v2 end-to-end tests: public registration -> own team leader,
+ * AntiDetect Browser v2 end-to-end tests: public registration -> own team leader,
  * leader adds members, members see ALL leader profiles but only perform
  * granted actions (403 otherwise), proxy masking, recycle bin, transfer
  * codes, proxy library, extensions metadata, operation log scoping,
@@ -52,9 +52,9 @@ async function register(name) {
   });
   assert.equal(r.status, 201, `register ${name}: ${JSON.stringify(r.json)}`);
   assert.ok(r.json.codeSent, `register ${name} sends a verification code`);
-  // Email-code flow: verify with the test hook code (MIREXA_TEST_CODE).
+  // Email-code flow: verify with the test hook code (ANTIDETECT_TEST_CODE).
   const v = await req('POST', '/api/auth/verify', {
-    body: { email, code: process.env.MIREXA_TEST_CODE || '123456' },
+    body: { email, code: process.env.ANTIDETECT_TEST_CODE || '123456' },
   });
   assert.equal(v.status, 201, `verify ${name}: ${JSON.stringify(v.json)}`);
   users[name] = { token: v.json.token, id: v.json.user.id, username, email };
@@ -71,7 +71,7 @@ const PROFILE_P1 = {
 };
 
 before(async () => {
-  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-v2-test-'));
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-v2-test-'));
   app = createApp({ dataDir, encryptionKey: ENCRYPTION_KEY });
   const addr = await app.listen(0, '127.0.0.1');
   base = `http://127.0.0.1:${addr.port}`;
@@ -707,9 +707,9 @@ test('encrypted at rest: blob marker and proxy password never appear on disk', a
 test('v1 database migrates in place (old admin + profile keep working)', async () => {
   const { DatabaseSync } = require('node:sqlite');
   const { hashPassword } = require('../src/auth');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-v1-migrate-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-v1-migrate-'));
   // Build a v1-shaped database exactly as the old schema created it.
-  const old = new DatabaseSync(path.join(dir, 'mirexa.db'));
+  const old = new DatabaseSync(path.join(dir, 'antidetect.db'));
   old.exec(`
     CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT NOT NULL, password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK (role IN ('admin','member')), token_version INTEGER NOT NULL DEFAULT 0,
@@ -758,7 +758,7 @@ test('v1 database migrates in place (old admin + profile keep working)', async (
 });
 
 test('login and register rate limits (429)', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-v2-rate-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-v2-rate-'));
   const limited = createApp({
     dataDir: dir,
     encryptionKey: ENCRYPTION_KEY,

@@ -3,9 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 /** Per-profile colored number icon (PNG generated in pure JS) + window title. */
-const COLORS = ['#00b39b', '#2f7bff', '#7c5cff', '#e5484d', '#f59e0b', '#06b6d4', '#ec4899', '#22c55e', '#6366f1', '#f97316'];
+const COLORS = ['#0EDAC6', '#1075E9', '#0FA6DA', '#e5484d', '#f59e0b', '#06b6d4', '#ec4899', '#22c55e', '#6366f1', '#f97316'];
 function colorFor(n) { return COLORS[Math.abs(Number(n) || 0) % COLORS.length]; }
-function profileTitle(number, name) { return `Mirexa #${number} ${name || ''}`.trim(); }
+function profileTitle(number, name) { return `AntiDetect Browser #${number} ${name || ''}`.trim(); }
 // 3x5 digit font
 const DIGITS = {
   0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'],
@@ -78,7 +78,7 @@ function numberIconPng(number) {
 }
 function ensureProfileIcon(dir, number) {
   fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `mirexa-${number}.png`);
+  const file = path.join(dir, `antidetect-${number}.png`);
   if (!fs.existsSync(file)) fs.writeFileSync(file, numberIconPng(number));
   return file;
 }

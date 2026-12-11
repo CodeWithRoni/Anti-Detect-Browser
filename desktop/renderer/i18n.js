@@ -1,9 +1,9 @@
 'use strict';
-/* Mirexa UI strings EN/BN. UMD: renderer global + Node require (tests). */
+/* AntiDetect Browser UI strings EN/BN. UMD: renderer global + Node require (tests). */
 (function (root, factory) {
   const dict = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = dict;
-  else root.MIREXA_I18N = dict;
+  else root.ANTIDETECT_I18N = dict;
 })(typeof self !== 'undefined' ? self : this, function () {
   const en = {
     subtitle: 'Anti Detect Browser', profileList: 'Profile List', profileGroups: 'Profile Groups',

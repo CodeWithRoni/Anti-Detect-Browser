@@ -1,4 +1,4 @@
-# Mirexa sync server — Node 24 built-ins only, zero npm dependencies,
+# AntiDetect Browser sync server — Node 24 built-ins only, zero npm dependencies,
 # so there is no install step and nothing to audit in node_modules.
 FROM node:24-alpine
 

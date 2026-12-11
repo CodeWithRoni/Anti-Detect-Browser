@@ -12,8 +12,8 @@ const selected = new Set();
 const params = new URLSearchParams(location.search);
 
 /* ---------- i18n ---------- */
-const I18N = window.MIREXA_I18N || { en: {}, bn: {} };
-let lang = params.get('lang') || localStorage.getItem('mirexa-lang') || 'en';
+const I18N = window.ANTIDETECT_I18N || { en: {}, bn: {} };
+let lang = params.get('lang') || localStorage.getItem('antidetect-lang') || 'en';
 const t = (key) => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 function applyI18n() {
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -23,7 +23,7 @@ function applyI18n() {
   document.documentElement.lang = lang;
 }
 function setLang(next) {
-  lang = next; localStorage.setItem('mirexa-lang', next);
+  lang = next; localStorage.setItem('antidetect-lang', next);
   applyI18n(); render();
   if (!demoMode) api('settings:set', { language: next }).catch(() => {});
 }
@@ -61,7 +61,7 @@ function applyPermissionGating() {
 }
 
 /* ---------- demo mode (screenshots / browser preview) ---------- */
-const demoMode = params.has('demo') || !window.mirexa;
+const demoMode = params.has('demo') || !window.antidetect;
 function demoState() {
   const now = Date.now();
   const mk = (i, name, group, tags, proxy, platform, tz, mins) => ({
@@ -102,13 +102,13 @@ function demoState() {
       { id: 'ext-cookie', name: 'Cookie Editor', version: '1.13.0', source: 'zip' },
     ],
     groupExtensions: { Facebook: ['ext-ublock'] },
-    settings: { kernelPath: 'C:\\Mirexa\\kernel\\chrome.exe', serverUrl: 'https://mirexa.swaptechbd.com', loggedIn: true,
+    settings: { kernelPath: 'C:\\AntiDetect Browser\\kernel\\chrome.exe', serverUrl: '', loggedIn: true,
       user: { username: 'riyad', role: 'leader' }, team: { leaderId: 'u1', role: 'leader', permissions: ALL_PERMISSIONS },
       language: 'en', localApi: { enabled: true, port: 39217, apiKey: '' } },
     running: ['demo-1', 'demo-3'],
     runningInfo: {
-      'demo-1': { debugPort: 51234, cdpUrl: 'http://127.0.0.1:51234', title: 'Mirexa #1 FB Ads — Main' },
-      'demo-3': { debugPort: 51235, cdpUrl: 'http://127.0.0.1:51235', title: 'Mirexa #3 Gmail Team 01' },
+      'demo-1': { debugPort: 51234, cdpUrl: 'http://127.0.0.1:51234', title: 'AntiDetect Browser #1 FB Ads — Main' },
+      'demo-3': { debugPort: 51235, cdpUrl: 'http://127.0.0.1:51235', title: 'AntiDetect Browser #3 Gmail Team 01' },
     },
     synchronizer: { running: false }, localApi: { running: true, port: 39217 },
     kernelTags: ['150.0.7871.186', '148.0.7778.215', '144.0.7559.132', '142.0.7444.175', '139.0.7258.154'],
@@ -117,7 +117,7 @@ function demoState() {
 let demoData = demoMode ? demoState() : null;
 async function api(channel, ...args) {
   if (demoMode) return demoApi(channel, ...args);
-  const res = await window.mirexa.invoke(channel, ...args);
+  const res = await window.antidetect.invoke(channel, ...args);
   if (!res.ok) {
     const err = new Error(res.error || 'Operation failed');
     if (res.code) err.code = res.code;
@@ -149,10 +149,10 @@ function demoApi(channel, ...args) {
   if (channel === 'kernel:checkUpdate') return Promise.resolve({ current: '150.0.7871.186', latest: '150.0.7871.186', updateAvailable: false });
   return Promise.resolve({});
 }
-if (!demoMode && window.mirexa) {
-  window.mirexa.on('state', (s) => { state = s; render(); });
-  window.mirexa.on('notice', (n) => toast(n.message, n.type));
-  window.mirexa.on('kernel:progress', (p) => {
+if (!demoMode && window.antidetect) {
+  window.antidetect.on('state', (s) => { state = s; render(); });
+  window.antidetect.on('notice', (n) => toast(n.message, n.type));
+  window.antidetect.on('kernel:progress', (p) => {
     $('#kernelProgress').textContent = p.percent != null ? `Downloading kernel… ${p.percent}%` : `Downloading kernel… ${(p.got / 1048576).toFixed(1)} MB`;
   });
 }
@@ -236,9 +236,9 @@ function filteredProfiles() {
     return `${p.name} ${p.group} ${(p.tags || []).join(' ')} ${p.proxy} ${p.fingerprint && p.fingerprint.seed}`.toLowerCase().includes(q);
   });
 }
-const CHIP_COLORS = ['#00b39b', '#2f7bff', '#7c5cff', '#e5484d', '#f59e0b', '#06b6d4', '#ec4899', '#22c55e', '#6366f1', '#f97316'];
+const CHIP_COLORS = ['#0EDAC6', '#1075E9', '#0FA6DA', '#e5484d', '#f59e0b', '#06b6d4', '#ec4899', '#22c55e', '#6366f1', '#f97316'];
 const chipColor = (n) => CHIP_COLORS[Math.abs(Number(n) || 0) % CHIP_COLORS.length];
-const COLOR_LABELS = { red: '#e5484d', orange: '#f97316', yellow: '#f59e0b', green: '#22c55e', blue: '#2f7bff', violet: '#7c5cff', pink: '#ec4899', grey: '#94a3b8' };
+const COLOR_LABELS = { red: '#e5484d', orange: '#f97316', yellow: '#f59e0b', green: '#22c55e', blue: '#1075E9', violet: '#7c5cff', pink: '#ec4899', grey: '#94a3b8' };
 const PROFILE_STATUSES = { active: 'Active', warming: 'Warming', live: 'Live', banned: 'Banned', archived: 'Archived' };
 const statusPill = (s) => {
   const key = PROFILE_STATUSES[s] ? s : 'active';
@@ -270,7 +270,7 @@ function render() {
   }
   $('#kernelLine').textContent = 'Kernel: ' + (s.kernelPath ? s.kernelPath.split(/[\\/]/).slice(-2).join('/') : 'not set');
   $('#kernelLine').title = s.kernelPath || '';
-  $('#versionLine').textContent = 'Mirexa v' + (state.version || '2.1.0');
+  $('#versionLine').textContent = 'AntiDetect Browser v' + (state.version || '2.1.0');
   const gf = $('#groupFilter');
   const current = gf.value;
   gf.innerHTML = `<option value="">${t('allGroups')}</option>` + state.groups.map((g) => `<option ${g === current ? 'selected' : ''}>${esc(g)}</option>`).join('');
@@ -375,7 +375,7 @@ function renderSynchronizer() {
 }
 function renderTeam() {
   const s = state.settings || {};
-  if (document.activeElement !== $('#serverUrl')) $('#serverUrl').value = s.serverUrl || 'https://mirexa.swaptechbd.com';
+  if (document.activeElement !== $('#serverUrl')) $('#serverUrl').value = s.serverUrl || '';
   $('#loginForm').hidden = !!s.loggedIn;
   $('#loggedInBox').hidden = !s.loggedIn;
   if (s.loggedIn && s.user) {
@@ -391,7 +391,7 @@ function renderTeam() {
 function renderSettings() {
   const s = state.settings || {};
   if (document.activeElement !== $('#kernelPath')) $('#kernelPath').value = s.kernelPath || '';
-  if (document.activeElement !== $('#settingsServerUrl')) $('#settingsServerUrl').value = s.serverUrl || 'https://mirexa.swaptechbd.com';
+  if (document.activeElement !== $('#settingsServerUrl')) $('#settingsServerUrl').value = s.serverUrl || '';
   $('#checkProxyOnOpen').checked = s.checkProxyOnOpen !== false;
   if ($('#showInfoPage')) $('#showInfoPage').checked = s.showInfoPage !== false;
   if ($('#startupCheckPages')) $('#startupCheckPages').checked = s.startupCheckPages !== false;
@@ -424,8 +424,8 @@ function isProxyCheckFailed(e) {
 function showBlockedDialog(profile, err) {
   blockedProfileId = profile ? profile.id : null;
   $('#blockedInfo').textContent = profile
-    ? `The proxy for "${profile.name}" did not pass the pre-open check, so Mirexa stopped the launch instead of exposing your real IP.`
-    : 'The proxy did not pass the pre-open check, so Mirexa stopped the launch instead of exposing your real IP.';
+    ? `The proxy for "${profile.name}" did not pass the pre-open check, so AntiDetect Browser stopped the launch instead of exposing your real IP.`
+    : 'The proxy did not pass the pre-open check, so AntiDetect Browser stopped the launch instead of exposing your real IP.';
   $('#blockedMsg').textContent = String((err && err.message) || err || 'Proxy check failed')
     .replace(/^PROXY_CHECK_FAILED[:\s-]*/, '');
   $('#blockedBackdrop').hidden = false;
@@ -470,7 +470,7 @@ async function profileAction(act, id, btn) {
   if (act === 'cookies') { editingId = id; openCookieEditor(profile); }
   if (act === 'export') {
     const data = await api('profile:export', [id]);
-    download(`mirexa-profile-${profile.name.replace(/[^\w-]+/g, '_')}.json`, JSON.stringify(data, null, 2));
+    download(`antidetect-profile-${profile.name.replace(/[^\w-]+/g, '_')}.json`, JSON.stringify(data, null, 2));
     toast('Profile exported', 'ok');
   }
   if (act === 'transfer') {
@@ -532,7 +532,7 @@ $('#btnDeleteSelected').addEventListener('click', () => guard(async () => {
 $('#btnExportSelected').addEventListener('click', () => guard(async () => {
   if (!selected.size) { toast('Select profiles to export first', 'error'); return; }
   const data = await api('profile:export', [...selected]);
-  download('mirexa-profiles.json', JSON.stringify(data, null, 2));
+  download('antidetect-profiles.json', JSON.stringify(data, null, 2));
   toast(`Exported ${data.length} profiles`, 'ok');
 }));
 ['search', 'groupFilter', 'statusFilter', 'profileStatusFilter'].forEach((id) =>
@@ -549,7 +549,7 @@ function openModal(which) {
 function closeModal() { $('#modalBackdrop').hidden = true; for (const sel of Object.values(MODALS)) $(sel).hidden = true; }
 $$('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
 $('#modalBackdrop').addEventListener('click', (e) => { if (e.target === e.currentTarget && !confirmOpen) closeModal(); });
-/* Styled confirm/prompt dialog (Mirexa's own design — no native OS
+/* Styled confirm/prompt dialog (AntiDetect Browser's own design — no native OS
  * alert()/confirm()/prompt() anywhere in the app, user 2026-12-11).
  * Resolves true/false, or the entered string when { input } is given. */
 let confirmOpen = false;
@@ -675,13 +675,13 @@ function syncScreenOptions(platform, keepValue) {
   if (wh) { $('#fScreenW').value = wh[1]; $('#fScreenH').value = wh[2]; }
 }
 
-/* ---------- device model picker (renderer/devices.js, window.MIREXA_DEVICES) ----------
+/* ---------- device model picker (renderer/devices.js, window.ANTIDETECT_DEVICES) ----------
  * The dataset is the source of truth for real-device fingerprints: picking
  * a model sets OS version, UA, screen, DPR, touch, CPU cores, RAM
  * (deviceMemory, capped at 8 — real Chrome never reports more), GPU
  * vendor/renderer and gpuClass. Models are filtered to the OS picked
  * above; changing OS clears a model that belongs to another OS. */
-const DEVICES = window.MIREXA_DEVICES || [];
+const DEVICES = window.ANTIDETECT_DEVICES || [];
 let wizardDevice = null;
 const deviceLabel = (d) => `${d.brand} ${d.model}`;
 function ensureOption(sel, value) {
@@ -1723,7 +1723,7 @@ function syncModeFields() {
   if (off) off.textContent = tz && tz.value ? tzOffsetLabel(tz.value) : '';
   drawGeoMap();
 }
-if (typeof window !== 'undefined') window.mirexaConsistency = checkFingerprintConsistency;
+if (typeof window !== 'undefined') window.antidetectConsistency = checkFingerprintConsistency;
 
 function updateOverview() {
   const ov = $('#ovList');
@@ -2358,7 +2358,7 @@ $('#btnRefreshLogs').addEventListener('click', refreshLogs);
 $('#btnSaveSettings').addEventListener('click', () => guard(async () => {
   await api('settings:set', { kernelPath: $('#kernelPath').value.trim(), serverUrl: $('#settingsServerUrl').value.trim(), language: $('#settingsLang').value, checkProxyOnOpen: $('#checkProxyOnOpen').checked, showInfoPage: $('#showInfoPage').checked, startupCheckPages: $('#startupCheckPages').checked, downloadPath: $('#downloadPath').value.trim(), defaultProxy: $('#defaultProxy').value.trim(), portScanProtection: $('#portScanProtection').checked });
   setLang($('#settingsLang').value);
-  if ($('#settingsTheme')) { document.documentElement.dataset.theme = $('#settingsTheme').value; localStorage.setItem('mirexa-theme', $('#settingsTheme').value); }
+  if ($('#settingsTheme')) { document.documentElement.dataset.theme = $('#settingsTheme').value; localStorage.setItem('antidetect-theme', $('#settingsTheme').value); }
   await refresh(); toast('Settings saved', 'ok');
 }));
 $('#btnKernelBrowse').addEventListener('click', () => guard(async () => { await api('kernel:browse'); await refresh(); }));
@@ -2484,7 +2484,7 @@ $('#userMenuLogout').addEventListener('click', doLogout);
 
 /* ---------- theme + init ---------- */
 (function initTheme() {
-  const saved = localStorage.getItem('mirexa-theme');
+  const saved = localStorage.getItem('antidetect-theme');
   if (saved) document.documentElement.dataset.theme = saved;
   const btn = $('#btnTheme');
   const paint = () => { btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙'; };
@@ -2492,7 +2492,7 @@ $('#userMenuLogout').addEventListener('click', doLogout);
   btn.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('mirexa-theme', next);
+    localStorage.setItem('antidetect-theme', next);
     paint();
   });
 })();

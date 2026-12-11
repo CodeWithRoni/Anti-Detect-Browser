@@ -393,7 +393,7 @@ async function fetchViaProxy(proxy, urlStr, { deadline, silenceMs = 12000, servi
   } else {
     // plain HTTP target through HTTP proxy: absolute-form request
     sock = await connectToProxy(proxy, { timeoutMs: handshakeMs() });
-    let req = `GET ${urlStr} HTTP/1.1\r\nHost: ${url.host}\r\nUser-Agent: Mirexa/2.1\r\nAccept: application/json\r\nConnection: close\r\n`;
+    let req = `GET ${urlStr} HTTP/1.1\r\nHost: ${url.host}\r\nUser-Agent: AntiDetect-Browser/2.1\r\nAccept: application/json\r\nConnection: close\r\n`;
     if (proxy.username) req += `Proxy-Authorization: Basic ${Buffer.from(`${proxy.username}:${proxy.password}`).toString('base64')}\r\n`;
     sock.write(req + '\r\n');
     return readHttpJson(sock, proxy, urlStr, remain());
@@ -409,7 +409,7 @@ async function fetchViaProxy(proxy, urlStr, { deadline, silenceMs = 12000, servi
         `TLS to check service failed (${e.message})`)); });
     });
   }
-  sock.write(`GET ${url.pathname}${url.search} HTTP/1.1\r\nHost: ${url.host}\r\nUser-Agent: Mirexa/2.1\r\nAccept: application/json\r\nConnection: close\r\n\r\n`);
+  sock.write(`GET ${url.pathname}${url.search} HTTP/1.1\r\nHost: ${url.host}\r\nUser-Agent: AntiDetect-Browser/2.1\r\nAccept: application/json\r\nConnection: close\r\n\r\n`);
   return readHttpJson(sock, proxy, urlStr, remain());
 }
 
@@ -582,7 +582,7 @@ function dechunk(body) {
 async function fetchDynamicProxy(url, { fetchImpl = globalThis.fetch } = {}) {
   if (!url) throw new Error('Dynamic proxy URL is empty');
   let res;
-  try { res = await fetchImpl(url, { headers: { 'User-Agent': 'Mirexa/2.0' } }); }
+  try { res = await fetchImpl(url, { headers: { 'User-Agent': 'AntiDetect-Browser/2.0' } }); }
   catch (e) { throw new Error(`Dynamic proxy fetch failed: ${e.message}`); }
   if (!res.ok) throw new Error(`Dynamic proxy fetch failed: HTTP ${res.status}`);
   const text = await res.text();

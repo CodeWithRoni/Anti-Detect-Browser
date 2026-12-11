@@ -14,7 +14,7 @@ const { packBlob, unpackBlob } = require('../src/core/blob');
 const { normalizeCookies } = require('../src/core/cookies');
 const { SyncClient } = require('../src/core/sync');
 
-function tmpDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-test-')); }
+function tmpDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-test-')); }
 
 test('proxy parsing: all supported formats', () => {
   assert.deepStrictEqual(parseProxy('1.2.3.4:8080'), { scheme: 'http', host: '1.2.3.4', port: 8080, username: '', password: '' });
@@ -60,7 +60,7 @@ test('store CRUD, clone, groups, settings', () => {
   assert.strictEqual(store.getProfile(p.id).group, 'G2');
   store.deleteGroup('G2');
   assert.strictEqual(store.getProfile(p.id).group, '');
-  assert.strictEqual(store.getSettings().serverUrl, 'https://mirexa.swaptechbd.com');
+  assert.strictEqual(store.getSettings().serverUrl, ''); // local storage is the default for now
   store.setSettings({ kernelPath: '/x/chrome' });
   assert.strictEqual(store.getSettings().kernelPath, '/x/chrome');
   assert.strictEqual(store.deleteProfile(clone.id), true);

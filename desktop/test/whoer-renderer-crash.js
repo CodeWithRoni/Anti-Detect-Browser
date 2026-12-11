@@ -178,7 +178,7 @@ async function cdpGet(url) {
 async function run() {
   const wantWhoer = process.argv.includes('--whoer');
   const keepProfile = process.argv.includes('--keep-profile');
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirexa-whoer-'));
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antidetect-whoer-'));
   const httpServer = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(HEAVY_PAGE);

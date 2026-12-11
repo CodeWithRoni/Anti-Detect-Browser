@@ -7,19 +7,19 @@ const tls = require('node:tls');
  * Minimal SMTP client (no dependencies): plain connect, EHLO, STARTTLS,
  * AUTH LOGIN, MAIL FROM / RCPT TO / DATA. Used only for registration
  * verification codes. Config from env:
- *   MIREXA_SMTP_HOST, MIREXA_SMTP_PORT (default 587),
- *   MIREXA_SMTP_USER, MIREXA_SMTP_PASS, MIREXA_SMTP_FROM
- * (e.g. mirexa@swaptechbd.com via the swaptechbd.com hosting mail).
+ *   ANTIDETECT_SMTP_HOST, ANTIDETECT_SMTP_PORT (default 587),
+ *   ANTIDETECT_SMTP_USER, ANTIDETECT_SMTP_PASS, ANTIDETECT_SMTP_FROM
+ * (e.g. antidetect@example.com via your own hosting mail).
  * Returns { sent: true } or { sent: false, reason } — never throws for
  * a missing/unreachable mail server; the caller logs the code instead.
  */
 function smtpConfig() {
   return {
-    host: process.env.MIREXA_SMTP_HOST || '',
-    port: Number(process.env.MIREXA_SMTP_PORT || 587),
-    user: process.env.MIREXA_SMTP_USER || '',
-    pass: process.env.MIREXA_SMTP_PASS || '',
-    from: process.env.MIREXA_SMTP_FROM || process.env.MIREXA_SMTP_USER || '',
+    host: process.env.ANTIDETECT_SMTP_HOST || '',
+    port: Number(process.env.ANTIDETECT_SMTP_PORT || 587),
+    user: process.env.ANTIDETECT_SMTP_USER || '',
+    pass: process.env.ANTIDETECT_SMTP_PASS || '',
+    from: process.env.ANTIDETECT_SMTP_FROM || process.env.ANTIDETECT_SMTP_USER || '',
   };
 }
 
@@ -48,7 +48,7 @@ function sendVerificationCode(to, code) {
       const last = lines[lines.length - 1] || '';
       const code3 = last.slice(0, 3);
       const send = (s) => { try { socket.write(s + '\r\n'); } catch {} };
-      if (stage === 0 && code3 === '220') { stage = 1; send('EHLO mirexa'); }
+      if (stage === 0 && code3 === '220') { stage = 1; send('EHLO antidetect'); }
       else if (stage === 1 && code3 === '250') { stage = 2; send('STARTTLS'); }
       else if (stage === 2 && code3 === '220') {
         stage = 3;
@@ -74,7 +74,7 @@ function sendVerificationCode(to, code) {
           else if (stage === 8 && c3 === '250') { stage = 9; w('DATA'); }
           else if (stage === 9 && c3 === '354') {
             stage = 10;
-            w(`From: Mirexa <${cfg.from}>\r\nTo: <${to}>\r\nSubject: Your Mirexa verification code\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nYour Mirexa verification code is: ${code}\r\n\r\nIt expires in 10 minutes. If you did not request this, ignore this email.\r\n.`);
+            w(`From: AntiDetect Browser <${cfg.from}>\r\nTo: <${to}>\r\nSubject: Your AntiDetect Browser verification code\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nYour AntiDetect Browser verification code is: ${code}\r\n\r\nIt expires in 10 minutes. If you did not request this, ignore this email.\r\n.`);
           } else if (stage === 10 && c3 === '250') { clearTimeout(timeout); w('QUIT'); finish({ sent: true }); }
           else if (['421', '450', '451', '500', '501', '503', '535', '550', '554'].includes(c3)) { clearTimeout(timeout); finish({ sent: false, reason: `smtp_${c3}` }); }
         });

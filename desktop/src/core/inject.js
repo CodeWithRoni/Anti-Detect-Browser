@@ -62,8 +62,8 @@ function buildInjectScript(profile, { title = '', iconDataUri = '' } = {}) {
   }
   if (isNoise(fp.mediaDevices)) {
     const devices = (fp.platform === 'macos' || fpPlatform === 'iphone')
-      ? [{ deviceId: '', kind: 'audioinput', label: '', groupId: 'mirexa-audio' }, { deviceId: '', kind: 'videoinput', label: '', groupId: 'mirexa-video' }, { deviceId: '', kind: 'audiooutput', label: '', groupId: 'mirexa-audio' }]
-      : [{ deviceId: 'default', kind: 'audioinput', label: '', groupId: 'mirexa-audio' }, { deviceId: '', kind: 'videoinput', label: '', groupId: 'mirexa-video' }, { deviceId: 'default', kind: 'audiooutput', label: '', groupId: 'mirexa-audio' }];
+      ? [{ deviceId: '', kind: 'audioinput', label: '', groupId: 'antidetect-audio' }, { deviceId: '', kind: 'videoinput', label: '', groupId: 'antidetect-video' }, { deviceId: '', kind: 'audiooutput', label: '', groupId: 'antidetect-audio' }]
+      : [{ deviceId: 'default', kind: 'audioinput', label: '', groupId: 'antidetect-audio' }, { deviceId: '', kind: 'videoinput', label: '', groupId: 'antidetect-video' }, { deviceId: 'default', kind: 'audiooutput', label: '', groupId: 'antidetect-audio' }];
     parts.push(`try{if(navigator.mediaDevices){navigator.mediaDevices.enumerateDevices=()=>Promise.resolve(${JSON.stringify(devices)}.map(d=>({...d,toJSON(){return d}})));}}catch(e){}`);
   } else if (fp.mediaDevices === 'disabled') {
     parts.push(`try{if(navigator.mediaDevices){navigator.mediaDevices.enumerateDevices=()=>Promise.resolve([]);}}catch(e){}`);
@@ -79,7 +79,7 @@ function buildInjectScript(profile, { title = '', iconDataUri = '' } = {}) {
     parts.push(`try{if(window.speechSynthesis){const v=${JSON.stringify(voices)}.map(o=>({...o,localService:true,voiceURI:o.name}));speechSynthesis.getVoices=()=>v;}}catch(e){}`);
   }
   if (title) {
-    parts.push(`try{const T=${JSON.stringify(title)};const apply=()=>{if(!document.title.startsWith(T))document.title=T+(document.title?' — '+document.title.replace(/^Mirexa #\\d+ [^—]*— /,''):'');${iconDataUri ? `let l=document.querySelector('link[rel~="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head&&document.head.appendChild(l);}l.href=${JSON.stringify(iconDataUri)};` : ''}};apply();new MutationObserver(apply).observe(document.documentElement,{subtree:true,childList:true,characterData:true});}catch(e){}`);
+    parts.push(`try{const T=${JSON.stringify(title)};const apply=()=>{if(!document.title.startsWith(T))document.title=T+(document.title?' — '+document.title.replace(/^AntiDetect Browser #\\d+ [^—]*— /,''):'');${iconDataUri ? `let l=document.querySelector('link[rel~="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head&&document.head.appendChild(l);}l.href=${JSON.stringify(iconDataUri)};` : ''}};apply();new MutationObserver(apply).observe(document.documentElement,{subtree:true,childList:true,characterData:true});}catch(e){}`);
   }
   return parts.join('\n');
 }
