@@ -15,13 +15,21 @@
         "AppImage"
       ]
     },
+    "mac": {
+      "artifactName": "AntiDetect-Browser-${version}-${arch}.${ext}",
+      "category": "public.app-category.utilities",
+      "icon": "assets/antidetect-browser.icns",
+      "target": [
+        "dmg"
+      ]
+    },
     "portable": {
       "artifactName": "AntiDetect-Browser-${version}-portable.exe"
     },
     "productName": "AntiDetect Browser",
     "win": {
       "artifactName": "AntiDetect-Browser-${version}-windows-x64.${ext}",
-      "icon": "assets/icon.png",
+      "icon": "assets/antidetect-browser.ico",
       "target": [
         "portable",
         "zip"
@@ -40,6 +48,7 @@
   "private": true,
   "scripts": {
     "dist:linux": "electron-builder --linux AppImage --x64",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
     "dist:win": "electron-builder --win portable zip --x64",
     "integration": "node scripts/integration.js",
     "start": "electron .",
