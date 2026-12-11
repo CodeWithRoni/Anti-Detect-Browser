@@ -1,0 +1,5 @@
+.env
+data/
+backups/*.tar.gz
+node_modules/
+*.log
