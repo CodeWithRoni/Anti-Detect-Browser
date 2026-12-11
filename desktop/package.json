@@ -1,0 +1,49 @@
+{
+  "author": "Swap Tech",
+  "build": {
+    "appId": "com.swaptech.mirexa",
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Network",
+      "icon": "assets/icon.png",
+      "target": [
+        "AppImage"
+      ]
+    },
+    "portable": {
+      "artifactName": "Mirexa-${version}-portable.exe"
+    },
+    "productName": "Mirexa",
+    "win": {
+      "artifactName": "Mirexa-${version}-windows-x64.${ext}",
+      "icon": "assets/icon.png",
+      "target": [
+        "portable",
+        "zip"
+      ],
+      "signAndEditExecutable": false
+    }
+  },
+  "description": "Mirexa \u2014 Anti Detect Browser with unlimited isolated profiles",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "name": "mirexa",
+  "private": true,
+  "scripts": {
+    "dist:linux": "electron-builder --linux AppImage --x64",
+    "dist:win": "electron-builder --win portable zip --x64",
+    "integration": "node scripts/integration.js",
+    "start": "electron .",
+    "test": "node --test test/*.test.js"
+  },
+  "version": "2.1.0"
+}

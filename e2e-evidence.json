@@ -1,0 +1,80 @@
+{
+  "at": "2026-12-10T18:58:37.315Z",
+  "results": [
+    {
+      "name": "check HTTP auth",
+      "ok": true,
+      "detail": "ip=2a04:4e41:14:7cb5::e0e1:7cb5 country=United States city=Washington isp=Fastly, Inc. 512ms"
+    },
+    {
+      "name": "check SOCKS5 auth",
+      "ok": true,
+      "detail": "ip=2a04:4e41:14:1fbb::1f25:9fbb country= city= isp= 520ms"
+    },
+    {
+      "name": "check SOCKS5 pasted plain (auto-detect)",
+      "ok": true,
+      "detail": "ip=2a04:4e41:4:4d82::8f38:4d82 country=United States city=Washington isp=Fastly, Inc. 6612ms detected=socks5"
+    },
+    {
+      "name": "check HTTP pasted as socks5 (auto-detect)",
+      "ok": true,
+      "detail": "ip=2a04:4e41:c:7319::cf5b:f319 country=United States city=Washington isp=Fastly, Inc. 560ms detected=http"
+    },
+    {
+      "name": "check wrong password rejected",
+      "ok": true,
+      "detail": "Proxy authentication failed — wrong username/password for 127.0.0.1:35365 (2ms)"
+    },
+    {
+      "name": "check unreachable rejected",
+      "ok": true,
+      "detail": "Cannot connect to proxy 127.0.0.1:59999 — connection refused (check host/port, proxy may be offline or IP not whitelisted) (1ms)"
+    },
+    {
+      "name": "relay HTTP upstream, reused connection",
+      "ok": true,
+      "detail": "origin saw [\"/one\",\"/two\"]"
+    },
+    {
+      "name": "relay SOCKS5 upstream, reused connection",
+      "ok": true,
+      "detail": "origin saw [\"/one\",\"/two\"]"
+    },
+    {
+      "name": "kernel p1 via proxy",
+      "ok": true,
+      "detail": "body=\"{\\\"status\\\":\\\"success\\\",\\\"query\\\":\\\"203.0.113.77\\\",\\\"country\\\":\\\"Testland\\\",\\\"countryCode\\\":\\\"T\" exitIp=2a04:4e41:24:5b36::1253:5b36"
+    },
+    {
+      "name": "kernel p1 fingerprint",
+      "ok": true,
+      "detail": "ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 tz=Asia/Dhaka langs=[\"en-US\",\"en\"] hwc=8 webgl=ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "kernel p1 WebRTC no host leak",
+      "ok": true,
+      "detail": "candidates=[]"
+    },
+    {
+      "name": "kernel p2 via proxy",
+      "ok": true,
+      "detail": "body=\"{\\\"status\\\":\\\"success\\\",\\\"query\\\":\\\"203.0.113.77\\\",\\\"country\\\":\\\"Testland\\\",\\\"countryCode\\\":\\\"T\" exitIp=2a04:4e41:14:67e2::5dee:67e2"
+    },
+    {
+      "name": "kernel p2 fingerprint",
+      "ok": true,
+      "detail": "ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 tz=Asia/Dhaka langs=[\"en-US\",\"en\"] hwc=8 webgl=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "kernel p2 WebRTC no host leak",
+      "ok": true,
+      "detail": "candidates=[]"
+    },
+    {
+      "name": "two profiles different canvas/WebGL",
+      "ok": true,
+      "detail": "p1 webgl=ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11) | p2 webgl=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ]
+}

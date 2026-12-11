@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirexa — Anti Detect Browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <img src="icon-64.png" alt="Mirexa logo">
+      <div><div class="brand-name">Mirexa</div><div class="brand-sub" data-i18n="subtitle">Anti Detect Browser</div></div>
+    </div>
+    <nav id="nav">
+      <div class="nav-section" data-i18n="browserProfile">Browser Profile</div>
+      <button data-view="profiles" class="active"><span class="ic">▦</span> <span data-i18n="profileList">Profile List</span> <span class="badge" id="navProfileCount">0</span></button>
+      <button data-view="groups"><span class="ic">◫</span> <span data-i18n="profileGroups">Profile Groups</span></button>
+      <button data-view="recycle"><span class="ic">♻</span> <span data-i18n="recycleBin">Recycle Bin</span> <span class="badge soft" id="navRecycleCount">0</span></button>
+      <div class="nav-section" data-i18n="resources">Resources</div>
+      <button data-view="proxies"><span class="ic">⇄</span> <span data-i18n="proxyResources">Proxy Resources</span></button>
+      <button data-view="extensions"><span class="ic">🧩</span> <span data-i18n="extensions">Extensions</span></button>
+      <div class="nav-section" data-i18n="automation">Automation</div>
+      <button data-view="synchronizer"><span class="ic">⛓</span> <span data-i18n="synchronizer">Synchronizer</span></button>
+      <div class="nav-section" data-i18n="team">Team</div>
+      <button data-view="team"><span class="ic">◎</span> <span data-i18n="teamSync">Team / Sync</span></button>
+      <button data-view="logs"><span class="ic">☰</span> <span data-i18n="operationLogs">Operation Logs</span></button>
+      <div class="nav-section" data-i18n="system">System</div>
+      <button data-view="settings"><span class="ic">⚙</span> <span data-i18n="settings">Settings</span></button>
+    </nav>
+    <div class="side-foot">
+      <div id="syncStatus" class="sync-status">Local mode</div>
+      <div class="kernel-line" id="kernelLine">Kernel: —</div>
+      <div class="kernel-line" id="versionLine">Mirexa v2.0.0</div>
+    </div>
+  </aside>
+
+  <main>
+    <header id="topbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span data-i18n="dashboard">Dashboard</span><span class="sep">/</span><span id="crumbSection">Browser Profile</span><span class="sep">/</span><span class="current" id="crumbPage">Profile List</span>
+      </nav>
+      <div class="top-right">
+        <span id="topSync" class="top-sync"><span class="dot off"></span>Local mode</span>
+        <select id="langSelect" title="Language"><option value="en">EN</option><option value="bn">বাংলা</option></select>
+        <button class="icon-btn theme-toggle" id="btnTheme" title="Toggle dark mode">🌙</button>
+        <div class="user-menu">
+          <button class="user-chip" id="userChip" aria-haspopup="menu" aria-expanded="false" title="Account menu"><span class="avatar" id="userAvatar">M</span><span id="userName">Local</span><span class="um-caret">▾</span></button>
+          <div class="user-menu-dropdown" id="userMenu" hidden role="menu">
+            <div class="um-head"><span class="avatar" id="userMenuAvatar">M</span><div><strong id="userMenuName">Local</strong><span id="userMenuSub" class="muted">Local mode</span></div></div>
+            <button role="menuitem" id="userMenuProfile">👤 My Profile / Team</button>
+            <button role="menuitem" id="userMenuSettings">⚙ Settings</button>
+            <button role="menuitem" id="userMenuLogout" class="danger">↩ Log Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-head">
+      <div><h1 id="viewTitle">Profile List</h1><p id="viewSub">Unlimited isolated profiles with unique fingerprints</p></div>
+    </div>
+
+    <section id="view-profiles" class="view">
+      <div class="summary-strip card">
+        <div class="sum"><span class="sum-ic teal">▦</span><div><strong id="statTotal">0</strong><span data-i18n="totalProfiles">Total Profiles</span></div></div>
+        <div class="sum"><span class="sum-ic green">●</span><div><strong id="statRunning">0</strong><span data-i18n="runningNow">Running Now</span></div></div>
+        <div class="sum"><span class="sum-ic violet">◫</span><div><strong id="statGroups">0</strong><span data-i18n="groups">Groups</span></div></div>
+        <div class="sum"><span class="sum-ic blue">⇄</span><div><strong id="statProxy">0</strong><span data-i18n="withProxy">With Proxy</span></div></div>
+        <span class="spacer"></span>
+        <span class="unlimited-note" data-i18n="unlimited">∞ Unlimited profiles · no daily limits</span>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnNew" data-perm="create" data-i18n="createProfile">+ Create Profile</button>
+        <button class="btn" id="btnBulk" data-perm="bulkCreate" data-i18n="bulkCreate">Bulk Create</button>
+        <button class="btn" id="btnBulkImport" data-perm="bulkImport" data-i18n="bulkImport">Bulk Import</button>
+        <button class="btn" id="btnBulkEdit" data-perm="bulkEdit" data-i18n="bulkEdit">Bulk Edit</button>
+        <button class="btn" id="btnOpenSelected" data-perm="open" data-i18n="openBatches">Open in Batches</button>
+        <button class="btn" id="btnExportSelected" data-i18n="export">Export</button>
+        <button class="btn danger-ghost" id="btnDeleteSelected" data-perm="delete" data-i18n="delete">Delete</button>
+        <span class="spacer"></span>
+        <input id="search" type="search" placeholder="Search name, tag, proxy, seed…">
+        <select id="groupFilter"><option value="">All Groups</option></select>
+        <select id="statusFilter"><option value="">All Status</option><option value="running">Running</option><option value="stopped">Stopped</option></select>
+        <select id="profileStatusFilter" title="Profile status"><option value="">All Profile Status</option><option value="active">Active</option><option value="warming">Warming</option><option value="live">Live</option><option value="banned">Banned</option><option value="archived">Archived</option></select>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th class="cb"><input type="checkbox" id="checkAll"></th><th class="no-h">No.</th>
+            <th data-i18n="profileName">Profile Name</th><th data-i18n="group">Group</th><th data-i18n="tags">Tags</th>
+            <th data-i18n="proxy">Proxy</th><th data-i18n="fingerprint">Fingerprint</th><th data-i18n="status">Status</th>
+            <th data-i18n="lastOpened">Last Opened</th><th class="actions-h" data-i18n="operation">Operation</th>
+          </tr></thead>
+          <tbody id="profileRows"></tbody>
+        </table></div>
+        <div id="emptyState" class="empty" hidden><h3 data-i18n="noProfiles">No profiles yet</h3>
+          <p>Create your first profile, or bulk-create hundreds instantly — browser data folders are created lazily on first launch. Right-click a profile for more actions.</p></div>
+        <div class="pager"><span id="pagerInfo"></span><span class="spacer"></span>
+          <button class="btn small" id="pagePrev" data-i18n="prev">‹ Prev</button><span id="pageInfo"></span>
+          <button class="btn small" id="pageNext" data-i18n="next">Next ›</button></div>
+      </div>
+    </section>
+
+    <section id="view-groups" class="view" hidden>
+      <div class="card pad"><h2 data-i18n="profileGroups">Profile Groups</h2>
+        <p class="muted">Organize profiles by project, platform or team member.</p>
+        <div class="inline-form"><input id="newGroupName" placeholder="New group name"><button class="btn primary" id="btnAddGroup" data-i18n="addGroup">Add Group</button></div>
+        <div id="groupList"></div></div>
+    </section>
+
+    <section id="view-recycle" class="view" hidden>
+      <div class="card pad"><h2 data-i18n="recycleBin">Recycle Bin</h2>
+        <p class="muted">Deleted profiles stay here until restored or deleted forever.</p>
+        <div class="row-gap"><button class="btn danger-ghost" id="btnEmptyRecycle">Empty Recycle Bin</button></div><div id="recycleList"></div></div>
+    </section>
+
+    <section id="view-proxies" class="view" hidden>
+      <div class="card pad"><h2 data-i18n="proxyResources">Proxy Resources</h2>
+        <p class="muted">Formats: <code>host:port</code> · <code>host:port:user:pass</code> · <code>user:pass@host:port</code> · <code>scheme://…</code> (http/https/socks5). Authenticated proxies run through a local relay automatically.</p>
+        <div class="inline-form">
+          <input id="proxyName" placeholder="Name" style="width:170px">
+          <select id="proxyScheme" title="Proxy type"><option value="http">HTTP</option><option value="https">HTTPS</option><option value="socks5">SOCKS5</option></select>
+          <input id="proxyTestInput" placeholder="socks5://user:pass@1.2.3.4:1080" style="flex:1">
+          <input id="proxyTags" placeholder="tags, comma" style="width:150px">
+          <button class="btn" id="btnProxyTest" data-i18n="checkProxy">Check Proxy</button>
+          <button class="btn primary" id="btnProxyAdd" data-perm="proxyEdit">Add to Library</button>
+        </div>
+        <div id="proxyTestResult" class="result-line"></div>
+        <div id="proxyList"></div>
+        <h3 style="margin-top:22px">Bulk Import Proxies</h3>
+        <p class="muted">One per line, any supported format. Optional: <code>name | proxy | tag1,tag2</code></p>
+        <textarea id="proxyBulkText" rows="5" style="width:100%" placeholder="1.2.3.4:8080&#10;socks5://user:pass@5.6.7.8:1080"></textarea>
+        <div class="row-gap"><button class="btn primary" id="btnProxyBulkImport" data-perm="proxyEdit">Import Proxies</button>
+        <button class="btn" id="btnProxySyncPull">Pull from Server</button></div>
+        <div id="proxyBulkResult" class="result-line"></div>
+      </div>
+    </section>
+
+    <section id="view-extensions" class="view" hidden>
+      <div class="card pad"><h2 data-i18n="extensions">Extensions</h2>
+        <p class="muted">Install from a Chrome Web Store link/ID or a custom ZIP. Assign per profile (in the profile editor) or per group below. Assigned extensions load on launch.</p>
+        <div class="inline-form">
+          <input id="extStoreInput" placeholder="Chrome Web Store link or 32-char extension ID" style="flex:1">
+          <button class="btn primary" id="btnExtInstall" data-perm="extensions" data-i18n="installExtension">Install Extension</button>
+          <label class="btn file-btn"><span data-i18n="uploadZip">Upload ZIP</span><input id="extZipInput" type="file" accept=".zip,.crx" hidden></label>
+        </div>
+        <div id="extResult" class="result-line"></div>
+        <div id="extensionList"></div>
+      </div>
+    </section>
+
+    <section id="view-synchronizer" class="view" hidden>
+      <div class="grid2">
+        <div class="card pad"><h2 data-i18n="synchronizer">Synchronizer</h2>
+          <p class="muted">Open profiles first. Pick a master window — mouse, keyboard, scroll and navigation are mirrored to every target via CDP.</p>
+          <label><span data-i18n="master">Master</span><select id="syncMaster"></select></label>
+          <label><span data-i18n="targets">Targets</span></label>
+          <div id="syncTargets" class="check-list"></div>
+          <div class="row-gap">
+            <button class="btn primary" id="btnSyncStart" data-i18n="startSync">Start Synchronizer</button>
+            <button class="btn danger-ghost" id="btnSyncStop" data-i18n="stopSync">Stop Synchronizer</button>
+            <button class="btn" id="btnTile" data-i18n="tileWindows">Tile Windows</button>
+          </div>
+          <div id="sync2Result" class="result-line"></div>
+        </div>
+        <div class="card pad"><h2>CDP Endpoints</h2>
+          <p class="muted">Every running profile exposes a Chrome DevTools Protocol endpoint for Puppeteer / Playwright / Selenium.</p>
+          <div id="cdpList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-team" class="view" hidden>
+      <div class="grid2">
+        <div class="card pad"><h2 data-i18n="teamSync">Team / Sync</h2>
+          <p class="muted">Local mode works without login. Anyone can register and becomes their own team leader; a leader adds members and grants each member specific permissions. Members see all of the leader's profiles but can only do what they were granted.</p>
+          <input id="serverUrl" type="hidden" value="https://mirexa.swaptechbd.com">
+          <div id="loginForm">
+            <div class="tabs"><button class="tab active" id="tabLogin" data-i18n="login">Log In</button><button class="tab" id="tabRegister" data-i18n="register">Register</button></div>
+            <label><span data-i18n="username">Username</span><input id="loginUser" autocomplete="username"></label>
+            <label id="emailRow" hidden><span data-i18n="email">Email</span><input id="loginEmail" type="email" autocomplete="email"></label>
+            <label><span data-i18n="password">Password</span><input id="loginPass" type="password" autocomplete="current-password"></label>
+            <button class="btn primary wide" id="btnLogin" data-i18n="login">Log In</button>
+          </div>
+          <div id="loggedInBox" hidden>
+            <p>Signed in as <strong id="meName"></strong> <span class="tag" id="meRole"></span></p>
+            <p class="muted" id="mePerms"></p>
+            <div class="row-gap">
+              <button class="btn" id="btnPull">Pull Profiles</button>
+              <button class="btn" id="btnPush">Push All Profiles</button>
+              <button class="btn danger-ghost" id="btnLogout" data-i18n="logout">Log Out</button>
+            </div>
+          </div>
+          <div id="syncResult" class="result-line"></div>
+          <h3 style="margin-top:20px" data-i18n="transfer">Transfer</h3>
+          <p class="muted">Redeem a transfer code from another account to receive a profile. Issue codes from a profile's right-click menu.</p>
+          <div class="inline-form"><input id="transferCode" placeholder="Transfer code" style="flex:1">
+          <button class="btn primary" id="btnTransferRedeem" data-perm="transfer">Redeem</button></div>
+          <div id="transferResult" class="result-line"></div>
+        </div>
+        <div class="card pad"><h2><span data-i18n="teamMembers">Team Members</span> <span class="tag" id="memberRoleTag">Leader</span></h2>
+          <div id="memberList" class="muted">Log in as team leader to manage members and permissions.</div>
+          <div class="inline-form" style="margin-top:14px">
+            <input id="newMemberId" placeholder="Username or email" style="flex:1">
+            <button class="btn primary" id="btnAddMember" data-perm="teamManage" data-i18n="addMember">Add Member</button>
+          </div>
+          <div id="memberResult" class="result-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-logs" class="view" hidden>
+      <div class="card pad"><h2 data-i18n="operationLogs">Operation Logs</h2>
+        <div class="row-gap" style="margin:0 0 12px"><button class="btn" id="btnRefreshLogs">Refresh</button></div>
+        <div id="logList" class="muted">Log in to see team operation logs.</div></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="grid2">
+        <div class="card pad"><h2 data-i18n="settings">Settings</h2>
+          <label><span data-i18n="kernelPath">Browser kernel path</span>
+            <div class="inline-form"><input id="kernelPath" style="flex:1" placeholder="Path to chrome / chrome.exe"><button class="btn" id="btnKernelBrowse">Browse…</button></div></label>
+          <label>Kernel version<select id="kernelVersionSelect"></select></label>
+          <div class="row-gap">
+            <button class="btn primary" id="btnKernelDownload" data-i18n="downloadKernel">Download Kernel</button>
+            <button class="btn" id="btnKernelCheck" data-i18n="checkUpdate">Check for Kernel Update</button>
+            <button class="btn" id="btnKernelDetect">Auto-detect Dev Kernel</button>
+          </div>
+          <div id="kernelProgress" class="result-line"></div>
+          <input id="settingsServerUrl" type="hidden" value="https://mirexa.swaptechbd.com">
+          <label><span data-i18n="language">Language</span>
+            <select id="settingsLang"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
+          <label class="check-row"><input type="checkbox" id="checkProxyOnOpen" checked> Check proxy before opening profile (recommended — blocks opening on a dead proxy)</label>
+          <label class="check-row"><input type="checkbox" id="showInfoPage" checked> Show profile info page on open (name, exit IP, fingerprint)</label>
+          <label class="check-row"><input type="checkbox" id="startupCheckPages" checked> Open whoer.net + ip8.com on launch (IP &amp; fingerprint check pages)</label>
+          <label><span>Theme</span>
+            <select id="settingsTheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label><span>Default download folder</span><input id="downloadPath" placeholder="Leave empty for the system default"></label>
+          <label><span>Default proxy (used for new profiles)</span><input id="defaultProxy" spellcheck="false" placeholder="host:port:user:pass — optional"></label>
+          <label class="check-row"><input type="checkbox" id="portScanProtection" checked> Port-scan protection (block websites probing localhost ports)</label>
+          <div class="row-gap"><button class="btn primary" id="btnSaveSettings">Save Settings</button>
+          <button class="btn ghost" id="btnOpenData">Open Data Folder</button></div>
+        </div>
+        <div class="card pad"><h2 data-i18n="localApi">Local API Server</h2>
+          <p class="muted">Automation API on <code>127.0.0.1</code> — profiles, groups, proxies, cookies, open/close with CDP endpoint. See README for curl examples.</p>
+          <label class="check-row"><input type="checkbox" id="apiEnabled"> <span data-i18n="enable">Enable</span></label>
+          <label><span data-i18n="port">Port</span><input id="apiPort" type="number" value="39217"></label>
+          <label><span data-i18n="apiKey">API Key</span>
+            <div class="inline-form"><input id="apiKey" style="flex:1" placeholder="Leave empty for no key (localhost only)"><button class="btn" id="btnGenApiKey">Generate</button></div></label>
+          <div class="row-gap"><button class="btn primary" id="btnSaveApi" data-perm="localApi">Save &amp; Apply</button></div>
+          <div id="apiStatus" class="result-line"></div>
+          <pre class="code-block">curl -H "X-Api-Key: YOUR_KEY" http://127.0.0.1:39217/api/v1/profiles</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalBackdrop" hidden>
+  <div class="modal wizard-modal" id="profileModal">
+    <div class="modal-head wizard-head">
+      <div><h2 id="profileModalTitle">Create Profile</h2><div class="wizard-sub">Mirexa · Anti Detect Browser</div></div>
+      <button class="icon-btn" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="wizard-body">
+      <nav class="wizard-tabs" role="tablist" aria-label="Profile settings">
+        <button type="button" class="wizard-tab active" data-wtab="basic"><span class="wt-ic">▦</span><span data-i18n="wzBasic">Basic</span><small>General / Platform</small></button>
+        <button type="button" class="wizard-tab" data-wtab="proxy"><span class="wt-ic">⇄</span><span data-i18n="proxy">Proxy</span><small>Proxy Configuration</small></button>
+        <button type="button" class="wizard-tab" data-wtab="fingerprint"><span class="wt-ic">◎</span><span data-i18n="fingerprint">Fingerprint</span><small>Fingerprint Configuration</small></button>
+        <button type="button" class="wizard-tab" data-wtab="advanced"><span class="wt-ic">⚙</span><span data-i18n="wzAdvanced">Advanced</span><small>Preference Settings</small></button>
+        <div class="wizard-tab-note">Defaults are auto-generated. Check the live Overview, then Save — or Save &amp; Open.</div>
+      </nav>
+
+      <div class="wizard-main">
+        <!-- ===== BASIC / GENERAL ===== -->
+        <section class="wizard-panel active" data-wpanel="basic">
+          <h3 class="wz-h">General</h3>
+          <div class="wz-grid">
+            <label>Profile Name<input id="fName" placeholder="e.g. FB Ads — Main" maxlength="100"></label>
+            <label>Group
+              <span class="inline-form"><input id="fGroup" list="groupOptions" placeholder="Select or type a new group" style="flex:1"><datalist id="groupOptions"></datalist>
+              <button type="button" class="btn small" id="btnCreateGroupInline" title="Create this group">+ Create</button></span></label>
+            <label>Tags (comma separated)<input id="fTags" placeholder="facebook, ads"></label>
+            <label>Startup URL<input id="fStartup" placeholder="https://example.com"></label>
+            <label>Homepage<input id="fHomepage" placeholder="https://example.com — opened as the home page"></label>
+            <label>Profile Status <span class="wz-hint">Dolphin / Linken-style account state</span><select id="fStatus">
+              <option value="active">Active</option><option value="warming">Warming</option><option value="live">Live</option><option value="banned">Banned</option><option value="archived">Archived</option>
+            </select></label>
+            <label>Color Label<select id="fColorLabel">
+              <option value="">— None —</option><option value="red">🔴 Red</option><option value="orange">🟠 Orange</option><option value="yellow">🟡 Yellow</option><option value="green">🟢 Green</option><option value="blue">🔵 Blue</option><option value="violet">🟣 Violet</option><option value="pink">🩷 Pink</option><option value="grey">⚪ Grey</option>
+            </select></label>
+            <label>Profile Type <span class="wz-hint">Dolphin-style preset (bookmarks / start pages per type)</span><select id="fProfileType">
+              <option value="general">General</option><option value="facebook">Facebook</option><option value="google">Google</option><option value="tiktok">TikTok</option><option value="amazon">Amazon</option><option value="ebay">eBay</option><option value="crypto">Crypto</option><option value="shopping">Shopping</option>
+            </select></label>
+            <label class="span2">Remark<textarea id="fNotes" rows="2" placeholder="Note for your team (optional)"></textarea></label>
+          </div>
+
+          <h3 class="wz-h">Operating System</h3>
+          <div class="os-row" id="osRow" role="radiogroup" aria-label="Operating system">
+            <label class="os-card"><input type="radio" name="fPlatformRadio" value="windows" checked><span class="os-ic">⊞</span>Windows</label>
+            <label class="os-card"><input type="radio" name="fPlatformRadio" value="macos"><span class="os-ic">🍎</span>macOS</label>
+            <label class="os-card"><input type="radio" name="fPlatformRadio" value="linux"><span class="os-ic">🐧</span>Linux</label>
+            <label class="os-card"><input type="radio" name="fPlatformRadio" value="iphone"><span class="os-ic">📱</span>iPhone</label>
+            <label class="os-card"><input type="radio" name="fPlatformRadio" value="android"><span class="os-ic">🤖</span>Android</label>
+            <label class="os-version">System Version<select id="fPlatformVersion"></select></label>
+          </div>
+
+          <h3 class="wz-h">Device Model</h3>
+          <div class="device-picker" id="devicePicker">
+            <input type="hidden" id="fDeviceModel">
+            <input type="hidden" id="fGpuClass">
+            <button type="button" class="device-picker-btn" id="devicePickerBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="devicePickerLabel">— No model (use OS defaults) —</span><span class="dp-caret">▾</span>
+            </button>
+            <div class="device-picker-panel" id="devicePickerPanel" hidden>
+              <input id="fDeviceSearch" type="search" placeholder="Search brand or model… e.g. Galaxy S23, Pixel 8, iPhone 17" autocomplete="off">
+              <div class="device-picker-count" id="devicePickerCount"></div>
+              <div class="device-picker-list" id="devicePickerList" role="listbox" tabindex="0"></div>
+            </div>
+            <div class="wz-hint" id="devicePickerDetail">Picking a model sets the OS version, User-Agent, screen, DPR, touch, CPU, RAM and GPU to that real device. Models are filtered to the OS above.</div>
+          </div>
+
+          <h3 class="wz-h">Browser</h3>
+          <div class="wz-grid">
+            <label>Browser<select id="fBrand"><option>Chrome</option><option>Firefox</option></select></label>
+            <label>Browser Kernel Version<select id="fKernelVersion"></select></label>
+          </div>
+
+          <h3 class="wz-h">User-Agent</h3>
+          <div class="radio-row">
+            <span class="rr-label">Mode</span>
+            <label><input type="radio" name="uaMode" value="auto" checked> Auto (matches OS + kernel)</label>
+            <label><input type="radio" name="uaMode" value="custom"> Custom</label>
+            <button type="button" class="btn small" id="btnUaRefresh" title="Generate a new User-Agent">↻ Refresh UA</button>
+          </div>
+          <label class="ua-field">User-Agent String<textarea id="fUaCustom" rows="2" spellcheck="false"></textarea></label>
+
+          <h3 class="wz-h">Platform Account <span class="wz-hint">optional — opens the platform page on start</span></h3>
+          <div class="wz-grid">
+            <label>Platform<select id="fPlatformAccount">
+              <option value="">— None / blank start page —</option>
+              <option>Facebook</option><option>Google</option><option>Gmail</option><option>TikTok</option>
+              <option>Amazon</option><option>eBay</option><option>Instagram</option><option>X (Twitter)</option>
+              <option>LinkedIn</option><option>PayPal</option><option>Shopify</option><option>Custom URL</option>
+            </select></label>
+            <label>Account Username<input id="fAccountUser" autocomplete="off" placeholder="username / email"></label>
+            <label>Account Password<input id="fAccountPass" type="password" autocomplete="new-password" placeholder="••••••••"></label>
+            <label>2FA Key (optional)<input id="fAccount2fa" autocomplete="off" placeholder="TOTP secret"></label>
+          </div>
+
+          <h3 class="wz-h">Cookie</h3>
+          <label>Paste Cookies <span class="wz-hint">JSON / Netscape / Name=Value — imported when you save</span>
+            <textarea id="fCookieText" rows="3" spellcheck="false" placeholder='[{"name":"session","value":"…","domain":".example.com"}]  or  name=value; name2=value2'></textarea></label>
+          <div class="cookie-row">
+            <label class="check-row" style="margin:0"><input type="checkbox" id="fCookieMerge" checked> Merge cookies (keep existing)</label>
+            <span>Stored: <strong id="cookieCount">0</strong></span>
+            <label class="btn small file-btn">Import File<input id="cookieImport" type="file" accept=".json,.txt,application/json" hidden></label>
+            <button type="button" class="btn small" id="btnCookieExport">Export JSON</button>
+            <button type="button" class="btn small" id="btnCookieEditor" data-i18n="cookieEditor">Cookie Editor</button>
+          </div>
+        </section>
+
+        <!-- ===== PROXY ===== -->
+        <section class="wizard-panel" data-wpanel="proxy" hidden>
+          <h3 class="wz-h">Proxy Configuration</h3>
+          <label class="check-row wz-toggle"><input type="checkbox" id="prefCheckProxyOnOpen" checked>
+            <span><strong>IP Detection</strong> — check proxy before opening this profile
+            <small>Recommended for residential/dynamic proxies. If the check fails, opening is blocked and you choose what to do — Mirexa never opens direct silently.</small></span></label>
+
+          <div class="radio-row wrap" id="proxyKindRow" role="radiogroup" aria-label="Proxy type">
+            <span class="rr-label">Proxy Type</span>
+            <label><input type="radio" name="proxyKind" value="direct"> No Proxy</label>
+            <label><input type="radio" name="proxyKind" value="http" checked> HTTP</label>
+            <label><input type="radio" name="proxyKind" value="https"> HTTPS</label>
+            <label><input type="radio" name="proxyKind" value="socks5"> SOCKS5</label>
+            <label><input type="radio" name="proxyKind" value="socks4"> SOCKS4</label>
+            <label><input type="radio" name="proxyKind" value="ssh"> SSH</label>
+            <label><input type="radio" name="proxyKind" value="tor"> TOR</label>
+            <label><input type="radio" name="proxyKind" value="localhost"> Localhost</label>
+            <label><input type="radio" name="proxyKind" value="dynamic"> Dynamic URL</label>
+          </div>
+
+          <div id="proxyCustomBox">
+            <label>Saved Proxies
+              <span class="inline-form"><select id="fProxyLibrary" style="flex:1"><option value="">— Custom (fill in below) —</option></select>
+              <button type="button" class="btn small" id="btnProxyRandom" title="Randomly assign a saved proxy">⇄ Random Assign</button></span></label>
+
+            <label>Paste Proxy <span class="wz-hint">host:port:user:pass · user:pass@host:port · scheme://user:pass@host:port — fields below fill automatically</span>
+              <input id="fProxy" spellcheck="false" placeholder="1.2.3.4:8080:username:password"></label>
+
+            <div class="wz-grid proxy-fields">
+              <label>Proxy Host<input id="fProxyHost" spellcheck="false" placeholder="1.2.3.4 or proxy.example.com"></label>
+              <label>Proxy Port<input id="fProxyPort" type="number" min="1" max="65535" placeholder="8080"></label>
+              <label>Proxy Account (Username)<input id="fProxyUser" autocomplete="off" placeholder="username"></label>
+              <label>Proxy Password<input id="fProxyPass" type="password" autocomplete="new-password" placeholder="password"></label>
+            </div>
+
+            <div class="wz-grid">
+              <label>Change IP URL <span class="wz-hint">optional, for rotating proxies</span><input id="fChangeIpUrl" placeholder="https://provider.example/change-ip?key=…"></label>
+              <label>IP Checker / Detection Node<select id="fIpChecker">
+                <option value="auto">Auto (recommended)</option><option value="ip2location">IP2Location</option>
+                <option value="ip-api">IP-API</option><option value="ipinfo">IPInfo</option></select></label>
+            </div>
+          </div>
+
+          <div id="proxySshBox" hidden>
+            <div class="wz-grid">
+              <label>SSH Host<input id="fSshHost" placeholder="server.example.com"></label>
+              <label>SSH Port<input id="fSshPort" type="number" value="22"></label>
+              <label>SSH User<input id="fSshUser" placeholder="root"></label>
+              <label>SSH Password<input id="fSshPass" type="password" autocomplete="new-password" placeholder="password (or use key)"></label>
+              <label class="span2">SSH Key Path<input id="fSshKey" placeholder="C:\Users\you\.ssh\id_ed25519"></label>
+            </div>
+          </div>
+
+          <div id="proxyDynBox" hidden>
+            <label>Dynamic Proxy Extraction URL<input id="fDynUrl" placeholder="https://provider.example/get-proxy?key=…"></label>
+            <label class="check-row"><input type="checkbox" id="fDynOnOpen" checked> Fetch fresh proxy on open</label>
+            <label class="check-row"><input type="checkbox" id="fDynOnFail"> Fetch when saved proxy check fails</label>
+          </div>
+
+          <div id="proxyDirectBox" class="wz-note" hidden>No proxy — this profile connects with your real IP address. Timezone / language / location “Based on IP” will follow your real connection.</div>
+
+          <div id="proxyTorBox" class="wz-note" hidden>TOR — traffic routes through the Tor network (Linken Sphere connection type). Requires a local Tor daemon (127.0.0.1:9050); launch wiring is not in the core yet — saved on the profile.</div>
+
+          <div id="proxyLocalBox" hidden>
+            <label>Localhost Port <span class="wz-hint">Linken Sphere LOCALHOST — a local proxy listening on this port</span>
+              <input id="fLocalPort" type="number" min="1" max="65535" placeholder="8080"></label>
+          </div>
+
+          <div class="wz-grid" style="margin-top:14px">
+            <label>Custom DNS <span class="wz-hint">GoLogin / Linken: e.g. 8.8.8.8</span><input id="fCustomDns" placeholder="8.8.8.8"></label>
+            <label>Proxy Notes<textarea id="fProxyNotes" rows="1" placeholder="Provider, expiry, rotation notes…"></textarea></label>
+          </div>
+          <label class="check-row" style="margin-top:10px"><input type="checkbox" id="prefRotateProxy"> Rotate proxy (call the Change-IP URL) on every open</label>
+
+          <div class="row-gap" style="margin-top:16px">
+            <button type="button" class="btn primary" id="btnCheckProxy">Check Proxy</button>
+            <button type="button" class="btn" id="btnMatchCountry" data-i18n="applyProxyCountry">Match Proxy Country</button>
+          </div>
+          <div id="proxyCheckResult" class="proxy-result" role="status"></div>
+        </section>
+
+        <!-- ===== FINGERPRINT ===== -->
+        <section class="wizard-panel" data-wpanel="fingerprint" hidden>
+          <h3 class="wz-h">Fingerprint Configuration
+            <button type="button" class="btn small" id="btnRandomFpTop">🎲 New Fingerprint</button></h3>
+          <p class="wz-hint" style="margin:0 0 8px">Every value is generated from the profile seed, so the same profile always presents the same device. “Noise” masks the real hardware value; “Real” exposes this computer.</p>
+          <div id="fpRows"></div>
+          <datalist id="tzOptions"></datalist>
+        </section>
+
+        <!-- ===== ADVANCED / PREFERENCE ===== -->
+        <section class="wizard-panel" data-wpanel="advanced" hidden>
+          <h3 class="wz-h">Preference Settings</h3>
+          <label>Multiple Startup URLs <span class="wz-hint">one per line — each opens in its own tab</span>
+            <textarea id="fStartupUrls" rows="3" spellcheck="false" placeholder="https://mail.google.com&#10;https://www.facebook.com"></textarea></label>
+          <div class="wz-grid checks">
+            <label class="check-row"><input type="checkbox" id="prefRestore"> Restore last session on open</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockImages"> Block images</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockAudio"> Block audio</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockVideo"> Block video</label>
+            <label class="check-row"><input type="checkbox" id="prefBookmarksBar" checked> Show bookmarks bar</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockNotifications"> Block notification requests</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockPasswordSave"> Disable password-save prompt</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockRestorePrompt"> Block restore-pages prompt</label>
+            <label class="check-row"><input type="checkbox" id="prefKeepCookies"> Keep cookies valid</label>
+            <label class="check-row"><input type="checkbox" id="prefInfoPage" checked> Show profile info page on open</label>
+            <label class="check-row"><input type="checkbox" id="prefProxyInBar"> Show proxy IP + profile name in address bar</label>
+            <label class="check-row"><input type="checkbox" id="prefRandomFp"> Random fingerprint on each open</label>
+          </div>
+
+          <h3 class="wz-h">Browser Settings <span class="wz-hint">GoLogin / Linken Sphere MISC</span></h3>
+          <div class="wz-grid">
+            <label>Search Engine<select id="prefSearchEngine">
+              <option>Google</option><option>Bing</option><option>DuckDuckGo</option><option>Yahoo</option><option>Baidu</option><option>Yandex</option>
+            </select></label>
+            <label>New Tab Page<select id="prefNewTab">
+              <option value="homepage">Homepage</option><option value="blank">Blank page</option><option value="startupUrls">Startup URLs</option>
+            </select></label>
+            <label>Download Folder<input id="prefDownloadFolder" placeholder="Leave empty for the browser default"></label>
+            <label class="check-row" style="margin-top:26px"><input type="checkbox" id="prefAskDownload"> Ask where to save each download</label>
+          </div>
+          <div class="wz-grid checks">
+            <label class="check-row"><input type="checkbox" id="prefMediaAutoplay" checked> Allow media autoplay</label>
+            <label class="check-row"><input type="checkbox" id="prefBlockPopups"> Block pop-ups</label>
+            <label class="check-row"><input type="checkbox" id="prefSaveHistory" checked> Save browsing history</label>
+            <label class="check-row"><input type="checkbox" id="prefSavePasswords"> Save passwords in the profile</label>
+            <label class="check-row"><input type="checkbox" id="prefMemorySaver"> Memory saver mode</label>
+            <label class="check-row"><input type="checkbox" id="prefAutoLang" checked> Auto language from proxy location (GoLogin autoLang)</label>
+            <label class="check-row"><input type="checkbox" id="prefQuickProfile"> Quick / temporary profile — don't keep data after close (Hidemyacc Quick Profile)</label>
+            <label class="check-row"><input type="checkbox" id="prefCookieAutoRefresh"> Re-import stored cookies on open</label>
+          </div>
+
+          <h3 class="wz-h">Bookmarks <span class="wz-hint">GoLogin format — one per line: folder::name::url · name::url · url</span></h3>
+          <textarea id="fBookmarksText" rows="3" spellcheck="false" placeholder="Social::Facebook::https://www.facebook.com&#10;Gmail::https://mail.google.com"></textarea>
+
+          <h3 class="wz-h">Cookie Robot / Warm-up <span class="wz-hint">Dolphin / Incogniton / Linken warm-up — visit these pages on open to build history</span></h3>
+          <label class="check-row"><input type="checkbox" id="prefWarmup"> Enable warm-up on open</label>
+          <textarea id="fWarmupUrls" rows="3" spellcheck="false" placeholder="https://www.google.com&#10;https://www.youtube.com"></textarea>
+
+          <h3 class="wz-h">Data Sync / Cloud Backup</h3>
+          <div class="wz-grid checks">
+            <label class="check-row"><input type="checkbox" id="syncCookies" checked> Sync cookies</label>
+            <label class="check-row"><input type="checkbox" id="syncBookmarks" checked> Sync bookmarks</label>
+            <label class="check-row"><input type="checkbox" id="syncLocalStorage" checked> Sync localStorage</label>
+            <label class="check-row"><input type="checkbox" id="syncIndexedDb" checked> Sync IndexedDB</label>
+            <label class="check-row"><input type="checkbox" id="syncExtData"> Sync extension data</label>
+            <label class="check-row"><input type="checkbox" id="syncPasswords"> Sync saved passwords</label>
+            <label class="check-row"><input type="checkbox" id="syncHistory"> Sync history</label>
+          </div>
+          <p class="wz-hint">Synced data is uploaded when the profile closes and restored before it opens, so the same account works on every team computer.</p>
+
+          <h3 class="wz-h">Extensions</h3>
+          <div class="muted" style="margin-bottom:6px;font-size:12.5px">Extensions assigned to this profile load on launch.</div>
+          <div id="fExtensions" class="check-list"></div>
+        </section>
+      </div>
+
+      <aside class="wizard-overview" id="wizardOverview">
+        <div class="ov-head"><h3>Overview</h3><span class="ov-live">● Live</span></div>
+        <div id="ovConsistency" class="ov-consistency" role="status"></div>
+        <div id="ovList"></div>
+        <button type="button" class="btn wide" id="btnRandomFp">🎲 New Fingerprint</button>
+        <div class="ov-seed">Seed <span class="mono" id="ovSeed">—</span>
+          <button type="button" class="icon-btn" id="btnRegenSeed" title="Regenerate seed">↻</button></div>
+        <label class="ov-seed-edit">Fingerprint Seed<input id="fSeed" type="number"></label>
+      </aside>
+    </div>
+    <div class="modal-foot wizard-foot">
+      <span class="wz-foot-note" id="wizardFootNote"></span><span class="spacer"></span>
+      <button type="button" class="btn ghost" data-close data-i18n="cancel">Cancel</button>
+      <button type="button" class="btn" id="btnSaveOpen">Save &amp; Open</button>
+      <button type="button" class="btn primary" id="btnSaveProfile">Save</button>
+    </div>
+  </div>
+
+  <div class="modal" id="bulkModal" hidden>
+    <div class="modal-head"><h2>Bulk Create Profiles</h2><button class="icon-btn" data-close>✕</button></div>
+    <p class="muted">Create any number instantly — no limit. Each profile gets a unique fingerprint seed; browser folders are created only when first opened.</p>
+    <div class="form-grid">
+      <label>Name prefix<input id="bPrefix" value="Profile"></label>
+      <label>Count<input id="bCount" type="number" value="100" min="1"></label>
+      <label>Start number<input id="bStart" type="number" value="1" min="0"></label>
+      <label>Group<input id="bGroup"></label>
+      <label class="span2">Device model (optional — applies that real device's OS, UA, screen, DPR, CPU, RAM &amp; GPU to every profile)<select id="bDeviceModel" style="width:100%"><option value="">— OS defaults (no model) —</option></select></label>
+      <label class="span2">Proxy (optional, applied to all)<input id="bProxy" placeholder="host:port:user:pass"></label>
+      <label class="span2">Or proxy list — one per line, assigned 1:1 in order<textarea id="bProxyList" rows="4" placeholder="socks5://user:pass@1.2.3.4:1080"></textarea></label>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="btnDoBulk">Create Profiles</button></div>
+  </div>
+
+  <div class="modal" id="bulkImportModal" hidden>
+    <div class="modal-head"><h2 data-i18n="bulkImport">Bulk Import</h2><button class="icon-btn" data-close>✕</button></div>
+    <p class="muted">Paste JSON array, CSV with header (<code>name,group,tags,proxy,startupUrl</code>), or text lines <code>name | group | proxy</code>. Or choose a file.</p>
+    <textarea id="bulkImportText" rows="9" style="width:100%" placeholder="FB 01 | Facebook | socks5://user:pass@1.2.3.4:1080"></textarea>
+    <div class="row-gap"><label class="btn file-btn">Choose File<input id="bulkImportFile" type="file" accept=".json,.csv,.txt" hidden></label></div>
+    <div id="bulkImportResult" class="result-line"></div>
+    <div class="modal-foot"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="btnDoBulkImport">Import Profiles</button></div>
+  </div>
+
+  <div class="modal" id="bulkEditModal" hidden>
+    <div class="modal-head"><h2 data-i18n="bulkEdit">Bulk Edit</h2><button class="icon-btn" data-close>✕</button></div>
+    <p class="muted" id="bulkEditInfo">Selected profiles</p>
+    <div class="form-grid">
+      <label class="span2">Proxy (leave empty to keep)<input id="beProxy" placeholder="host:port:user:pass"></label>
+      <label>Group<input id="beGroup" list="groupOptions"></label>
+      <label>Tags (comma separated)<input id="beTags"></label>
+      <label>Tags mode<select id="beTagsMode"><option value="replace">Replace</option><option value="add">Add</option><option value="remove">Remove</option></select></label>
+      <label class="check-row"><input type="checkbox" id="beClearProxy"> Clear proxy</label>
+      <label class="check-row"><input type="checkbox" id="beClearGroup"> Clear group</label>
+      <label class="check-row"><input type="checkbox" id="beClearTags"> Clear tags</label>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="btnDoBulkEdit">Apply to Selected</button></div>
+  </div>
+
+  <div class="modal wide-modal" id="cookieModal" hidden>
+    <div class="modal-head"><h2 data-i18n="cookieEditor">Cookie Editor</h2><button class="icon-btn" data-close>✕</button></div>
+    <p class="muted" id="cookieEditorInfo">Stored cookies for this profile (injected on launch; live-edited when running).</p>
+    <div class="table-wrap"><table class="mini-table"><thead><tr><th>Name</th><th>Value</th><th>Domain</th><th>Path</th><th>Expires</th><th></th></tr></thead>
+    <tbody id="cookieRows"></tbody></table></div>
+    <h3 class="form-section" data-i18n="addCookie">Add Cookie</h3>
+    <div class="form-grid">
+      <label>Name<input id="ckName"></label><label>Value<input id="ckValue"></label>
+      <label>Domain<input id="ckDomain" placeholder=".example.com"></label><label>Path<input id="ckPath" value="/"></label>
+      <label class="check-row"><input type="checkbox" id="ckSecure"> Secure</label>
+      <label class="check-row"><input type="checkbox" id="ckHttpOnly"> HttpOnly</label>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-close>Close</button><button class="btn primary" id="btnAddCookie" data-i18n="addCookie">Add Cookie</button></div>
+  </div>
+
+  <div class="modal confirm-modal" id="confirmModal" hidden role="alertdialog" aria-labelledby="confirmTitle">
+    <div class="modal-head"><h2 id="confirmTitle">Confirm</h2></div>
+    <p class="muted" id="confirmMessage"></p>
+    <div id="confirmInputWrap" hidden><label>New name<input id="confirmInput"></label></div>
+    <div class="modal-foot">
+      <button class="btn" id="confirmCancel">Cancel</button>
+      <button class="btn primary" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+
+  <div class="modal" id="transferModal" hidden>
+    <div class="modal-head"><h2>Transfer Profile</h2><button class="icon-btn" data-close>✕</button></div>
+    <p class="muted" id="transferInfo">Generate a one-time transfer code. The receiving account redeems it in Team / Sync.</p>
+    <div class="inline-form"><input id="transferCodeOut" readonly style="flex:1" placeholder="Code will appear here">
+    <button class="btn" id="btnCopyTransfer">Copy</button></div>
+    <label class="check-row"><input type="checkbox" id="transferIncludeProxy"> Include proxy with transfer</label>
+    <div id="transferModalResult" class="result-line"></div>
+    <div class="modal-foot"><button class="btn ghost" data-close>Close</button><button class="btn primary" id="btnDoTransfer">Generate Code</button></div>
+  </div>
+</div>
+
+
+<div id="blockedBackdrop" hidden>
+  <div class="modal blocked-modal" role="alertdialog" aria-labelledby="blockedTitle">
+    <div class="blocked-ic">⚠</div>
+    <h2 id="blockedTitle">Proxy check failed — profile not opened</h2>
+    <p class="muted" id="blockedInfo">The proxy for this profile did not respond, so Mirexa stopped the launch instead of exposing your real IP.</p>
+    <div class="blocked-msg" id="blockedMsg"></div>
+    <p class="muted">Fix the proxy and try again, or open direct anyway — the site will then see your real IP address.</p>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnBlockedCancel">Cancel</button>
+      <button class="btn danger-ghost" id="btnBlockedDirect">Open Direct Anyway</button>
+    </div>
+  </div>
+</div>
+<div id="authGate" hidden>
+  <div class="auth-card">
+    <div class="auth-brand"><img src="icon-64.png" alt="Mirexa"><div><div class="brand-name">Mirexa</div><div class="brand-sub">Anti Detect Browser</div></div></div>
+    <div class="tabs"><button class="tab active" id="gateTabLogin">Log In</button><button class="tab" id="gateTabRegister">Register</button></div>
+    <div id="gateStepForm">
+      <label>Username<input id="gateUser" autocomplete="username" placeholder="username"></label>
+      <label id="gateEmailRow" hidden>Email<input id="gateEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input id="gatePass" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn primary wide" id="gateSubmit">Log In</button>
+    </div>
+    <div id="gateStepCode" hidden>
+      <p class="muted">We sent a 6-digit verification code to <strong id="gateCodeEmail"></strong>. Enter it below to finish registration.</p>
+      <label>Verification code<input id="gateCode" inputmode="numeric" maxlength="6" placeholder="123456"></label>
+      <button class="btn primary wide" id="gateVerify">Verify &amp; Log In</button>
+      <button class="btn ghost wide" id="gateResend">Resend code</button>
+    </div>
+    <div id="gateResult" class="result-line"></div>
+    <button class="btn ghost wide" id="gateLocal">Continue in local mode</button>
+  </div>
+</div>
+<div id="contextMenu" hidden></div>
+<div id="toasts"></div>
+<script src="i18n.js"></script>
+<script src="devices.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

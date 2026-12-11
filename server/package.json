@@ -1,0 +1,14 @@
+{
+  "description": "Mirexa team profile sync server v2 (Node 24 built-ins only, no dependencies)",
+  "engines": {
+    "node": ">=24"
+  },
+  "name": "mirexa-sync-server",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "type": "commonjs",
+  "version": "2.0.0"
+}

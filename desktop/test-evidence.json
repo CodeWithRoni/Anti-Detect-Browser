@@ -1,0 +1,129 @@
+{
+  "ranAt": "2026-12-10T15:49:53.589Z",
+  "kernelPath": "/home/hatch/workspace/mirexa/kernel/ungoogled-chromium-150.0.7871.186-1-x86_64_linux/chrome",
+  "probe": "/home/hatch/workspace/mirexa/kernel/probe.html",
+  "dataDir": "/tmp/mirexa-integration-d67NfN",
+  "profiles": [
+    {
+      "seed": 111111,
+      "profileId": "3bde2065-9405-4890-a20b-b94353d7c5b5",
+      "userDataDir": "/tmp/mirexa-integration-d67NfN/profiles/3bde2065-9405-4890-a20b-b94353d7c5b5",
+      "dirExistedBeforeLaunch": false,
+      "dirExistsAfterLaunch": true,
+      "dirEntries": [
+        "ActorSafetyLists",
+        "AmountExtractionHeuristicRegexes",
+        "CaptchaProviders",
+        "CertificateRevocation",
+        "Crowd Deny",
+        "Default",
+        "Dictionaries",
+        "GPUPersistentCache",
+        "GraphiteDawnCache",
+        "Last Version",
+        "Local State",
+        "MEIPreload"
+      ],
+      "exitCode": 0,
+      "fingerprint": {
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hwc": 8,
+        "mem": 8,
+        "lang": "en-US",
+        "langs": [
+          "en-US",
+          "en;q=0.9"
+        ],
+        "tz": "Asia/Dhaka",
+        "canvas": "d043aad8",
+        "webglRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVendor": "Google Inc. (Intel)",
+        "screen": "800x600@24",
+        "uaData": {
+          "platform": "Windows",
+          "brands": [
+            {
+              "brand": "Not;A=Brand",
+              "version": "8"
+            },
+            {
+              "brand": "Chromium",
+              "version": "150"
+            },
+            {
+              "brand": "Google Chrome",
+              "version": "150"
+            }
+          ]
+        }
+      },
+      "stderrTail": "roxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[13867:13867:1210/154952.188137:ERROR:gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc:1210] []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.\n"
+    },
+    {
+      "seed": 987654,
+      "profileId": "bf7eac6b-217b-44a0-8d6c-7b122b890612",
+      "userDataDir": "/tmp/mirexa-integration-d67NfN/profiles/bf7eac6b-217b-44a0-8d6c-7b122b890612",
+      "dirExistedBeforeLaunch": false,
+      "dirExistsAfterLaunch": true,
+      "dirEntries": [
+        "ActorSafetyLists",
+        "AmountExtractionHeuristicRegexes",
+        "CaptchaProviders",
+        "CertificateRevocation",
+        "Crowd Deny",
+        "Default",
+        "Dictionaries",
+        "GPUPersistentCache",
+        "GraphiteDawnCache",
+        "Last Version",
+        "Local State",
+        "MEIPreload"
+      ],
+      "exitCode": 0,
+      "fingerprint": {
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hwc": 8,
+        "mem": 8,
+        "lang": "en-US",
+        "langs": [
+          "en-US",
+          "en;q=0.9"
+        ],
+        "tz": "Asia/Dhaka",
+        "canvas": "fc829999",
+        "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "webglVendor": "Google Inc. (NVIDIA)",
+        "screen": "800x600@24",
+        "uaData": {
+          "platform": "Windows",
+          "brands": [
+            {
+              "brand": "Not;A=Brand",
+              "version": "8"
+            },
+            {
+              "brand": "Chromium",
+              "version": "150"
+            },
+            {
+              "brand": "Google Chrome",
+              "version": "150"
+            }
+          ]
+        }
+      },
+      "stderrTail": "roxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[13963:13963:1210/154953.471381:ERROR:gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc:1210] []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.\n"
+    }
+  ],
+  "checks": {
+    "separateUserDataDirs": true,
+    "lazyDirs": true,
+    "bothProbed": true,
+    "canvasDiffers": true,
+    "platformSpoofedWindows": true,
+    "timezoneApplied": true
+  },
+  "pass": true
+}

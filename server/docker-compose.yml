@@ -1,0 +1,48 @@
+# Mirexa sync server — isolated container on the existing VPS.
+# Nginx on the host terminates HTTPS for mirexa.swaptechbd.com and
+# reverse-proxies to 127.0.0.1:8787. The container port is NEVER
+# exposed to the internet directly (loopback bind only).
+services:
+  mirexa-server:
+    build: .
+    container_name: mirexa-server
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0        # inside the container; host side is loopback-only
+      PORT: "8787"
+      DATA_DIR: /app/data
+      MIREXA_BACKUP_DIR: /backups
+      MIREXA_TRUST_PROXY: "1"   # behind host Nginx: use X-Forwarded-For for rate limiting
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - mirexa-data:/app/data   # SQLite DB + encrypted blobs
+      - ./backups:/backups      # backup tarballs, visible on the host for off-server copy
+    # Resource caps so Mirexa can never starve the other VPS services.
+    mem_limit: 512m
+    cpus: 0.5
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8787/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  mirexa-data:
+    name: mirexa-data

@@ -1,0 +1,12 @@
+{
+  "kernel": "adryfish/fingerprint-chromium",
+  "version": "150.0.7871.186",
+  "platform_tested": "Linux x86_64 tar.xz, headless=new, --no-sandbox --disable-gpu",
+  "flags_used": ["--fingerprint=<seed>","--fingerprint-platform=windows","--fingerprint-brand=Chrome","--timezone=Asia/Dhaka","--lang=en-US","--accept-lang=en-US,en"],
+  "results": {
+    "111111": {"ua":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36","platform":"Win32","hardwareConcurrency":8,"deviceMemory":8,"language":"en-US","timezone":"Asia/Dhaka","canvasHash":"d043aad8","webglRenderer":"ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)","webglVendor":"Google Inc. (Intel)"},
+    "987654": {"ua":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36","platform":"Win32","hardwareConcurrency":18,"deviceMemory":8,"language":"en-US","timezone":"Asia/Dhaka","canvasHash":"fc829999","webglRenderer":"ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11)","webglVendor":"Google Inc. (NVIDIA)"}
+  },
+  "differs_per_seed": ["canvasHash","hardwareConcurrency","webglRenderer","webglVendor"],
+  "notes": ["Windows UA/platform spoofed while running on Linux","timezone and language flags effective","upstream README: --proxy-server does not support password authentication -> desktop app uses local auth-injecting relay"]
+}
